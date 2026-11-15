@@ -25,3 +25,6 @@ test-results/
 playwright-report/
 blob-report/
 .playwright/
+
+# PID del devserver (artefacto de runtime)
+devserver-pid.txt
