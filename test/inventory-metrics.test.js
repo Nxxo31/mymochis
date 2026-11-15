@@ -21,6 +21,19 @@ let child;
 let tmpDir;
 let adminToken;
 
+// Ensure delivery_schedule has entries for all days of the week
+async function ensureDeliverySchedule(db) {
+  // Check current schedule entries
+  const current = db.prepare('SELECT day_of_week, mode FROM delivery_schedule ORDER BY day_of_week').all();
+  const hasSunday = current.some(e => e.day_of_week === 0);
+  if (!hasSunday) {
+    // Add Sunday entry: pickup 12:00-17:00, cutoff 8 hours
+    // Using template string with double quotes for SQL string literals
+    db.prepare(`INSERT OR IGNORE INTO delivery_schedule (day_of_week, start_time, end_time, mode, cutoff_offset_hours, sort_order, notes) VALUES (0, '12:00', '17:00', 'pickup', 8, 6, 'Domingo - pickup')`).run();
+    console.log('[test] Added Sunday delivery_schedule entry');
+  }
+}
+
 async function waitReady(timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -63,6 +76,11 @@ before(async () => {
   const login = await api('POST', '/api/auth/login', { body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
   assert.equal(login.status, 200);
   adminToken = login.json.token;
+  
+  // Ensure delivery_schedule has Sunday entry for orders placed on Sundays
+  await withDb(db => {
+    ensureDeliverySchedule(db);
+  });
 });
 
 after(async () => {

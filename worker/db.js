@@ -286,6 +286,9 @@ WHERE NOT EXISTS (SELECT 1 FROM delivery_schedule WHERE day_of_week=5 AND start_
 INSERT OR IGNORE INTO delivery_schedule (day_of_week, start_time, end_time, mode, cutoff_offset_hours, sort_order, notes)
 SELECT 6,'12:00','17:00','pickup',12,5,'Sabado - solo pickup'
 WHERE NOT EXISTS (SELECT 1 FROM delivery_schedule WHERE day_of_week=6 AND start_time='12:00');
+INSERT OR IGNORE INTO delivery_schedule (day_of_week, start_time, end_time, mode, cutoff_offset_hours, sort_order, notes)
+SELECT 0,'12:00','17:00','pickup',8,6,'Domingo - pickup'
+WHERE NOT EXISTS (SELECT 1 FROM delivery_schedule WHERE day_of_week=0 AND start_time='12:00');
 `;
 
 let initPromise = null;
