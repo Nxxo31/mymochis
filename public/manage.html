@@ -1561,6 +1561,7 @@ body.app-on .bg-mochis { display: none; }
         <button class="pill" data-sub="ventanas">Ventanas</button>
         <button class="pill" data-sub="pagos">Métodos de pago</button>
         <button class="pill" data-sub="domiciliarios">Domiciliarios</button>
+        <button class="pill" data-sub="tracking">Tracking</button>
       </div>
 
       <div id="entregas-inmediato" class="subtab-panel active"></div>
@@ -1569,6 +1570,7 @@ body.app-on .bg-mochis { display: none; }
       <div id="entregas-ventanas" class="subtab-panel"></div>
       <div id="entregas-pagos" class="subtab-panel"></div>
       <div id="entregas-domiciliarios" class="subtab-panel"></div>
+      <div id="entregas-tracking" class="subtab-panel"></div>
     </section>
 
     <!-- ============== PAGOS ============== -->
@@ -1926,7 +1928,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   }
 
   try {
-    const { token, user } = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    const { json: { token, user } } = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
     _token = token; _user = user;
     localStorage.setItem(TOKEN_KEY, token);
     clearLockoutState();
@@ -2666,7 +2668,7 @@ async function renderUploadGallery() {
   const gallery = document.getElementById('flavor-gallery');
   if (!gallery) return;
   try {
-    const { files } = await api(`/uploads?category=${encodeURIComponent(_uploadCategory)}&t=${Date.now()}`);
+    const { json: { files } } = await api(`/uploads?category=${encodeURIComponent(_uploadCategory)}&t=${Date.now()}`);
     _uploads = files;
     if (!files.length) {
       gallery.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--ink-soft);font-size:12px;padding:14px">Sin archivos en esta categoría. Arrastra o haz clic para subir.</div>';
@@ -3054,6 +3056,7 @@ render.entregasSub = function(sub) {
   else if (sub === 'ventanas') render.entregasVentanas();
   else if (sub === 'pagos') render.entregasPagos();
   else if (sub === 'domiciliarios') render.entregasDomiciliarios();
+  else if (sub === 'tracking') render.entregasTracking();
 };
 
 // ============ DOMICILIARIOS ============
@@ -3146,6 +3149,218 @@ render.entregasDomiciliarios = async function() {
       toast('Error: ' + (e.message || 'no se pudo crear'), 'error');
     }
   });
+};
+
+render.entregasTracking = async function() {
+  const el = document.getElementById('entregas-tracking');
+  
+  // Get Google Maps config
+  let mapsCfg;
+  try {
+    mapsCfg = await api('/credentials/maps-config');
+  } catch (e) {
+    mapsCfg = { ready: false, browser_key: null, map_id: null, reason: 'No pudimos consultar la configuración de Google Maps.' };
+  }
+  const mapsReady = Boolean(mapsCfg && mapsCfg.ready && mapsCfg.browser_key);
+  
+  // Load active dispatches and couriers
+  let dispatches = [], couriers = [];
+  try {
+    const [dispData, courData] = await Promise.all([
+      api('/dispatches?status=active'),
+      api('/couriers')
+    ]);
+    dispatches = dispData.dispatches || [];
+    couriers = courData.couriers || [];
+  } catch (e) {
+    el.innerHTML = `<div class="card">Error cargando datos: ${escapeHtml(e.message)}</div>`;
+    return;
+  }
+  
+  // Filter active dispatches (assigned, picked_up, on_way)
+  const activeDispatches = dispatches.filter(d => ['assigned', 'picked_up', 'on_way'].includes(d.status));
+  
+  el.innerHTML = `
+    <div class="card">
+      <div class="page-head" style="margin-bottom:18px">
+        <div>
+          <h3 style="margin-bottom:4px">Tracking en vivo</h3>
+          <div class="sub">Ubicación en tiempo real de domiciliarios y pedidos activos</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-soft); cursor:pointer;">
+            <input type="checkbox" id="tracking-auto" checked> Auto-refresh (10s)
+          </label>
+          <button class="btn btn-sm btn-secondary" id="tracking-refresh">Refrescar ahora</button>
+        </div>
+      </div>
+      
+      <div class="maps-shell">
+        <div class="maps-frame" id="tracking-map">
+          <div class="maps-placeholder" id="tracking-map-placeholder">
+            <strong>${mapsReady ? 'Cargando mapa...' : 'Google Maps no configurado'}</strong>
+            <span id="tracking-map-placeholder-text">${mapsReady ? 'Inicializando...' : 'Configurá la API key de Google Maps en <a href="#section-creds" style="color:var(--mochi-fresa-d)">Credenciales</a> para ver el tracking.'}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card" style="margin-top:16px; max-height:300px; overflow:auto;">
+        <h3>Pedidos activos (${activeDispatches.length})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pedido</th><th>Cliente</th><th>Domiciliario</th><th>Estado</th><th>Distancia</th><th>Ubicación</th></tr>
+            </thead>
+            <tbody>
+              ${activeDispatches.length ? activeDispatches.map(d => `
+                <tr data-dispatch-id="${d.id}" style="cursor:pointer;">
+                  <td>${escapeHtml(d.order_id.slice(0, 8))}...</td>
+                  <td>${escapeHtml(d.customer_name || '—')}</td>
+                  <td>${escapeHtml(d.courier_name || 'Sin asignar')}</td>
+                  <td><span class="tag ${d.status === 'on_way' ? 'paid' : d.status === 'picked_up' ? 'pending' : 'cancelled'}">${d.status}</span></td>
+                  <td>${d.distance_km ? d.distance_km.toFixed(1) + ' km' : '—'}</td>
+                  <td>${d.delivery_address ? '📍 ' + escapeHtml(d.delivery_address.slice(0, 40)) + '...' : d.delivery_lat && d.delivery_lng ? '📍 Coordenadas' : '—'}</td>
+                </tr>
+              `).join('') : '<tr><td colspan="6" class="empty">No hay repartos activos</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+        
+        <h3 style="margin-top:16px">Domiciliarios conectados (${couriers.filter(c => c.active && c.lat && c.lng).length})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Domiciliario</th><th>Última ubicación</th><th>Hace</th><th>Carga</th></tr>
+            </thead>
+            <tbody>
+              ${couriers.filter(c => c.active && c.lat && c.lng).map(c => `
+                <tr data-courier-id="${c.id}" style="cursor:pointer;">
+                  <td>${escapeHtml(c.name)}</td>
+                  <td>${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</td>
+                  <td id="courier-age-${c.id}">...</td>
+                  <td>${c.active_load || 0}</td>
+                </tr>
+              `).join('') || '<tr><td colspan="4" class="empty">Ningún domiciliario reportando ubicación</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // Initialize map if ready
+  if (mapsReady) {
+    try {
+      const { MapsPicker } = await import('/js/maps-picker.js');
+      window.trackingMap = new MapsPicker({
+        container: 'tracking-map',
+        apiKey: mapsCfg.browser_key,
+        mapId: mapsCfg.map_id,
+        readOnly: true,
+        center: { lat: 2.927, lng: -75.289 }, // Neiva default
+        zoom: 12
+      });
+      
+      // Add markers for couriers
+      couriers.filter(c => c.active && c.lat && c.lng).forEach(c => {
+        window.trackingMap.addMarker({
+          lat: c.lat,
+          lng: c.lng,
+          title: c.name,
+          label: '🏍️',
+          color: '#E94560'
+        });
+      });
+      
+      // Add markers for active dispatches
+      activeDispatches.forEach(d => {
+        if (d.delivery_lat && d.delivery_lng) {
+          window.trackingMap.addMarker({
+            lat: d.delivery_lat,
+            lng: d.delivery_lng,
+            title: `Pedido ${d.order_id.slice(0, 8)}`,
+            label: '📦',
+            color: '#7BBC46'
+          });
+        } else if (d.courier_lat && d.courier_lng) {
+          // If order doesn't have coords but courier does, show courier location
+        }
+      });
+      
+      document.getElementById('tracking-map-placeholder').style.display = 'none';
+    } catch (e) {
+      console.error('Tracking map init error:', e);
+      document.getElementById('tracking-map-placeholder-text').textContent = 'Error cargando el mapa: ' + e.message;
+    }
+  }
+  
+  // Auto-refresh
+  let autoRefreshInterval = null;
+  function startAutoRefresh() {
+    if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+    autoRefreshInterval = setInterval(() => {
+      if (document.getElementById('tracking-auto').checked) {
+        render.entregasTracking();
+      }
+    }, 10000);
+  }
+  function stopAutoRefresh() {
+    if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+    autoRefreshInterval = null;
+  }
+  
+  document.getElementById('tracking-auto').addEventListener('change', (e) => {
+    if (e.target.checked) startAutoRefresh();
+    else stopAutoRefresh();
+  });
+  document.getElementById('tracking-refresh').addEventListener('click', () => render.entregasTracking());
+  
+  // Row click handlers
+  el.querySelectorAll('tbody tr[data-dispatch-id]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const dispatchId = tr.dataset.dispatchId;
+      const d = activeDispatches.find(x => x.id == dispatchId);
+      if (d && d.delivery_lat && d.delivery_lng && window.trackingMap) {
+        window.trackingMap.setCenter({ lat: d.delivery_lat, lng: d.delivery_lng });
+        window.trackingMap.setZoom(15);
+      }
+    });
+  });
+  
+  el.querySelectorAll('tbody tr[data-courier-id]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const courierId = tr.dataset.courierId;
+      const c = couriers.find(x => x.id == courierId);
+      if (c && c.lat && c.lng && window.trackingMap) {
+        window.trackingMap.setCenter({ lat: c.lat, lng: c.lng });
+        window.trackingMap.setZoom(15);
+      }
+    });
+  });
+  
+  // Update courier age
+  couriers.filter(c => c.active && c.lat && c.lng).forEach(c => {
+    const ageEl = document.getElementById(`courier-age-${c.id}`);
+    if (ageEl && c.updated_at) {
+      const diff = Math.floor((Date.now() - new Date(c.updated_at).getTime()) / 1000);
+      ageEl.textContent = diff < 60 ? `${diff}s` : diff < 3600 ? `${Math.floor(diff/60)}m` : `${Math.floor(diff/3600)}h`;
+    }
+  });
+  
+  startAutoRefresh();
+  
+  // Cleanup on panel change
+  const cleanup = () => {
+    stopAutoRefresh();
+    if (window.trackingMap) {
+      window.trackingMap.destroy();
+      window.trackingMap = null;
+    }
+    document.getElementById('tracking-auto').removeEventListener('change', startAutoRefresh);
+    document.getElementById('tracking-refresh').removeEventListener('click', render.entregasTracking);
+  };
+  // Store cleanup for when panel changes
+  window._trackingCleanup = cleanup;
 };
 
 let _mapsPicker = null;
@@ -3812,7 +4027,7 @@ render.cobrosPayments = async function() {
   const el = document.getElementById('cobros-payments');
   if (!el) return;
   try {
-    const { payments } = await api('/payments?limit=15');
+    const { json: { payments } } = await api('/payments?limit=15');
     const statePill = s => ({
       SUCCEEDED: '<span class="pill" style="background:var(--success,#22c55e);color:#fff">Pagado</span>',
       REQUIRES_ACTION: '<span class="pill" style="background:#f59e0b;color:#fff">Por aprobar</span>',
@@ -4117,7 +4332,7 @@ window.deleteCred = async function(provider, field) {
 
 render.credsAudit = async function() {
   try {
-    const { entries } = await api('/credentials/audit?limit=60');
+    const { json: { entries } } = await api('/credentials/audit?limit=60');
     document.getElementById('modal-content').innerHTML = `
       <h2>Auditoría de credenciales</h2>
       ${entries.length ? `<div style="max-height:55vh;overflow:auto">

@@ -105,76 +105,7 @@ body::after {
   background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
-/* ============ BOLAS DE COLOR DECORATIVAS (estilo imagen referencia) ============
-   Esferas vibrantes dispersas por la página, como en la imagen de referencia */
-.color-orb {
-  position: fixed;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: 50%;
-  filter: blur(1px);
-  animation: orbFloat 20s ease-in-out infinite;
-  opacity: 0.6;
-}
-.color-orb::before {
-  content: '';
-  position: absolute; inset: 12%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, transparent 50%);
-}
 
-@keyframes orbFloat {
-  0%, 100% { transform: translateY(0) translateX(0) rotate(-3deg); }
-  25%      { transform: translateY(-30px) translateX(15px) rotate(5deg); }
-  50%      { transform: translateY(-15px) translateX(-20px) rotate(-2deg); }
-  75%      { transform: translateY(-35px) translateX(10px) rotate(4deg); }
-}
-
-/* Fresa - rosa vibrante */
-.orb-fresa { top: 8%; left: 5%; width: 80px; height: 80px;
-  background: radial-gradient(circle at 32% 28%, #fff 0%, #FF8FB4 40%, #E94560 100%);
-  box-shadow: 0 15px 40px rgba(233,69,96,0.35), inset 4px -4px 8px rgba(255,255,255,0.6);
-  animation-delay: 0s; }
-
-/* Durazno - naranja cálido */
-.orb-durazno { top: 20%; right: 8%; width: 60px; height: 60px;
-  background: radial-gradient(circle at 32% 28%, #fff 0%, #FFB88C 40%, #E98045 100%);
-  box-shadow: 0 12px 35px rgba(233,128,69,0.32), inset 4px -4px 8px rgba(255,255,255,0.55);
-  animation-delay: 3s; }
-
-/* Ube - púrpura */
-.orb-ube { bottom: 15%; left: 10%; width: 90px; height: 90px;
-  background: radial-gradient(circle at 32% 28%, #fff 0%, #B08CF0 40%, #7A56B0 100%);
-  box-shadow: 0 18px 45px rgba(122,86,176,0.35), inset 4px -4px 8px rgba(255,255,255,0.55);
-  animation-delay: 6s; }
-
-/* Matcha - verde */
-.orb-matcha { bottom: 10%; right: 5%; width: 70px; height: 70px;
-  background: radial-gradient(circle at 32% 28%, #fff 0%, #7BBC46 40%, #4F8C2E 100%);
-  box-shadow: 0 14px 38px rgba(79,140,46,0.32), inset 4px -4px 8px rgba(255,255,255,0.55);
-  animation-delay: 9s; }
-
-/* Cyan - azul cielo */
-.orb-cyan { top: 45%; left: 48%; width: 50px; height: 50px; opacity: 0.8;
-  background: radial-gradient(circle at 32% 28%, #fff 0%, #56C8E4 40%, #2EB8D0 100%);
-  box-shadow: 0 10px 30px rgba(46,184,208,0.30), inset 4px -4px 8px rgba(255,255,255,0.55);
-  animation-delay: 12s; }
-
-/* Fresa pequeño extra */
-.orb-fresa-2 { top: 65%; right: 25%; width: 40px; height: 40px;
-  background: radial-gradient(circle at 32% 28%, #fff 0%, #FF8FB4 40%, #E94560 100%);
-  box-shadow: 0 8px 25px rgba(233,69,96,0.28), inset 4px -4px 8px rgba(255,255,255,0.5);
-  animation-delay: 15s; }
-
-/* Durazno pequeño extra */
-.orb-durazno-2 { bottom: 35%; left: 35%; width: 45px; height: 45px;
-  background: radial-gradient(circle at 32% 28%, #fff 0%, #FFB88C 40%, #E98045 100%);
-  box-shadow: 0 8px 25px rgba(233,128,69,0.28), inset 4px -4px 8px rgba(255,255,255,0.5);
-  animation-delay: 18s; }
-
-@media (prefers-reduced-motion: reduce) {
-  .color-orb { animation: none; }
-}
 
 .serif { font-family: 'Baloo 2', 'Fredoka', serif; }
 
@@ -1038,47 +969,9 @@ footer .privacy-note {
   box-shadow: var(--clay-shadow-md);
   opacity: 0.35;
 }
-.hero-sparkle {
-  position: absolute; width: 22px; height: 22px; z-index: 2;
-  background: var(--mochi-durazno);
-  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
-  animation: sparkleTwinkle 2.8s ease-in-out infinite;
-  box-shadow: var(--clay-shadow-xs);
-}
-.hero-sparkle-1 { top: 5%; right: 2%; }
-.hero-sparkle-2 { bottom: 8%; left: 3%; width: 16px; height: 16px; animation-delay: 1.4s; background: var(--mochi-fresa); }
-@keyframes sparkleTwinkle {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: .9; }
-  50%      { transform: scale(.55) rotate(45deg); opacity: .45; }
-}
 
-.hero-mascot {
-  position: absolute; right: 8px; bottom: -6px;
-  width: 92px; height: auto; z-index: 2;
-  animation: mascotBob 4.5s ease-in-out infinite;
-  filter: drop-shadow(0 8px 16px rgba(58,46,38,0.20));
-}
-@keyframes mascotBob {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50%      { transform: translateY(-12px) rotate(2deg); }
-}
-@media (max-width: 880px) { .hero-mascot { width: 68px; } }
 
-.fill-trail {
-  position: fixed; z-index: 9999; pointer-events: none;
-  width: 13px; height: 13px;
-  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.7) 0%, var(--fc, var(--mochi-fresa-d)) 62%);
-  border-radius: 46% 54% 52% 48% / 57% 48% 52% 43%;
-  opacity: 0;
-  animation: fillFade 850ms cubic-bezier(.22,.61,.36,1) forwards;
-  box-shadow: var(--clay-shadow-xs);
-}
-.fill-trail.splat { width: 30px; height: 26px; }
-@keyframes fillFade {
-  0%   { transform: translate(-50%,-50%) scale(.35) rotate(var(--fr,0deg)); opacity: .95; }
-  30%  { transform: translate(-50%,-50%) scale(1.05) rotate(var(--fr,0deg)); opacity: .8; }
-  100% { transform: translate(-50%,-52%) scale(.12) rotate(calc(var(--fr,0deg) + 50deg)); opacity: 0; }
-}
+
 
 .gallery-item { position: relative; }
 .gallery-item a { display: block; width: 100%; height: 100%; }
@@ -1111,10 +1004,7 @@ footer .privacy-note {
 }
 .combo-img-blob svg { width: 46%; height: auto; opacity: .8; }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-sparkle, .hero-mascot, .color-orb { animation: none; }
-  .fill-trail { display: none; }
-}
+
 
 </style>
 </head>
@@ -1173,18 +1063,7 @@ footer .privacy-note {
       <img id="hero-photo" src="img/instagram/mochi-09.jpg" width="640" height="640" alt="Mochis artesanales MyMochis — foto real de @my.mochiss" loading="eager" fetchpriority="high">
     </div>
     <div class="hero-badge"><span class="dot-live"></span> Pedidos abiertos</div>
-    <div class="hero-sparkle hero-sparkle-1" aria-hidden="true"></div>
-    <div class="hero-sparkle hero-sparkle-2" aria-hidden="true"></div>
   </div>
-  <svg class="hero-mascot" viewBox="0 0 120 100" aria-hidden="true">
-    <ellipse cx="60" cy="58" rx="46" ry="36" fill="#FFF8E7"/>
-    <ellipse cx="60" cy="66" rx="39" ry="27" fill="#F9D85E" opacity="0.4"/>
-    <circle cx="47" cy="54" r="4.6" fill="#2D2D2D"/>
-    <circle cx="74" cy="54" r="4.6" fill="#2D2D2D"/>
-    <path d="M51 64 q9 7 18 0" stroke="#2D2D2D" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <ellipse cx="38" cy="63" rx="6" ry="4" fill="#E94560" opacity="0.45"/>
-    <ellipse cx="83" cy="63" rx="6" ry="4" fill="#E94560" opacity="0.45"/>
-  </svg>
 </section>
 
 <!-- Marquee de sabores — sale del catálogo del admin, se mueve solo -->
@@ -1828,55 +1707,6 @@ if ('serviceWorker' in navigator) {
 }
 
 // Cursor: manchita de relleno que se desvanece + parallax de mochis flotantes
-(() => {
-  const fine = matchMedia('(pointer: fine)').matches;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!fine || reduced) return;
-
-
-  // Colores de la manchita del cursor. Antes eran 6 hex sueltos, y uno era
-  // #B83F12 (el naranja de la v4) que ya no existe en la paleta: al cambiar
-  // theme.css, esta lista se quedaba con un color que no pertenece a la marca.
-  // Se leen de los tokens para que sigan la marca sin tocar codigo.
-  const COLORS = ['#8E2350', '#4F5C1B', '#7A5607', '#533090', '#0F5A6E', '#B83D71'];
-  let lastSpawn = 0;
-  const spawn = (x, y, splat) => {
-    const el = document.createElement('div');
-    el.className = 'fill-trail' + (splat ? ' splat' : '');
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.setProperty('--fc', COLORS[Math.floor(Math.random() * COLORS.length)]);
-    el.style.setProperty('--fr', Math.floor(Math.random() * 360) + 'deg');
-    document.body.appendChild(el);
-    el.addEventListener('animationend', () => el.remove());
-  };
-  document.addEventListener('pointermove', e => {
-    const now = performance.now();
-    if (now - lastSpawn < 48) return;
-    lastSpawn = now;
-    spawn(e.clientX, e.clientY, false);
-  }, { passive: true });
-  document.addEventListener('pointerdown', e => spawn(e.clientX, e.clientY, true), { passive: true });
-
-  const floats = Array.from(document.querySelectorAll('.color-orb'));
-  const depths = [26, 38, 18, 32, 44];
-  let tx = 0, ty = 0, cx = 0, cy = 0;
-  document.addEventListener('pointermove', e => {
-    tx = (e.clientX / window.innerWidth - 0.5) * 2;
-    ty = (e.clientY / window.innerHeight - 0.5) * 2;
-  }, { passive: true });
-  const tick = () => {
-    cx += (tx - cx) * 0.06;
-    cy += (ty - cy) * 0.06;
-    floats.forEach((el, i) => {
-      const d = depths[i % depths.length];
-      el.style.translate = `${(-cx * d).toFixed(1)}px ${(-cy * d * 0.6).toFixed(1)}px`;
-    });
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-})();
-
 // ==== MODAL DE PEDIDO (sheet flotante) ====
 let orderModalState = {
   step: 1, // 1=producto, 2=datos, 3=pago, 4=confirmación
@@ -2290,15 +2120,6 @@ document.addEventListener('click', (ev) => {
     <!-- Contenido se inyecta por JS -->
   </div>
 </div>
-
-<!-- Bolas de color decorativas (estilo imagen referencia) -->
-<div class="color-orb orb-fresa" aria-hidden="true"></div>
-<div class="color-orb orb-durazno" aria-hidden="true"></div>
-<div class="color-orb orb-ube" aria-hidden="true"></div>
-<div class="color-orb orb-matcha" aria-hidden="true"></div>
-<div class="color-orb orb-cyan" aria-hidden="true"></div>
-<div class="color-orb orb-fresa-2" aria-hidden="true"></div>
-<div class="color-orb orb-durazno-2" aria-hidden="true"></div>
 
 <a class="wsp-fab" href="https://api.whatsapp.com/send/?phone=573213050426&text=Hola%20Mochi's%20Land%20%F0%9F%8D%A1" target="_blank" rel="noopener" aria-label="Chatea por WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M20.5 3.5C18.3 1.2 15.3 0 12.2 0 5.9 0 .7 5.1 .7 11.4c0 2 .6 4 1.6 5.7L.6 24l7-1.8c1.7.9 3.5 1.4 5.4 1.4 6.3 0 11.5-5.1 11.5-11.4 0-3-1.2-5.9-3.4-8.1l-.6-.6zm-7.5 18.4c-1.7 0-3.4-.5-4.9-1.3l-.4-.2-4.1 1.1 1.1-4-.2-.4c-.9-1.5-1.4-3.3-1.4-5.1 0-5.3 4.4-9.7 9.8-9.7 2.6 0 5.1 1 6.9 2.9 1.9 1.9 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.7 9.8z"/></svg>

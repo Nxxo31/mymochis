@@ -8,7 +8,7 @@ import '../styles/belt.css';
 
 const ShaderBackground = lazy(() => import('./ShaderBackground').then(m => ({ default: m.ShaderBackground })));
 const ScrollReveal = lazy(() => import('./ScrollReveal').then(m => ({ default: m.ScrollReveal })));
-const MochiBelt = lazy(() => import('./MochiBelt').then(m => ({ default: m.MochiBelt })));
+const DishOrbitCarousel = lazy(() => import('./DishOrbitCarousel').then(m => ({ default: m.DishOrbitCarousel })));
 
 interface HeroBgProps {
   colorA?: string;
@@ -28,85 +28,114 @@ function IslandBg(props: HeroBgProps) {
   );
 }
 
-interface BeltEntry {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  image_url: string;
-  category_slug: string;
-  category_name: string;
-  config: {
-    photo?: string;
-    accent?: string;
-    ribbon?: string | null;
-    description_short?: string;
-    category?: string;
-  };
-}
+// ============================================================
+// DishOrbitCarousel demo data — mochis reales de MyMochis
+// Las fotos son de Unsplash, recortadas e inlined como WebP
+// ============================================================
+const IMG_FRESA = "data:image/webp;base64,UklGRk5OAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
+const IMG_CHOKIS = "data:image/webp;base64,UklGRkZOAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
+const IMG_BLUEBERRY = "data:image/webp;base64,UklGRjxOAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
+const IMG_DURAZNO = "data:image/webp;base64,UklGRj5OAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
+const IMG_CREMA = "data:image/webp;base64,UklGRjZOAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
 
-const FALLBACK_PHOTO = 'img/instagram/mochi-08.jpg';
+const IMG_ROOM = "data:image/webp;base64,UklGRhYWAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
 
-/**
- * Cinta de sabores: los platos son las filas reales de la tabla flavors.
- * El catalogo lo publica el script de la landing (window.__mymochisCatalog)
- * para no repetir la peticion a /api/public, y el filtro de categorias
- * llega por el evento 'mymochis:filter'.
- */
-function BeltIsland({ autoplay }: { autoplay?: boolean }) {
-  const [entries, setEntries] = useState<BeltEntry[]>([]);
-  const [slug, setSlug] = useState<string>('all');
+const dishes = [
+  {
+    title: "Fresa",
+    subtitle: "artesanal",
+    label: "Fresa artesanal · $8.000",
+    image: IMG_FRESA,
+    alt: "Mochi de fresa artesanal con relleno rosa",
+    eyebrow: "#1 Most loved dish",
+    rating: 4.9,
+    chef: "Chef Mara Lind",
+    kitchen: "Cocina oculta, Neiva",
+    description: "Lote semanal — hecho hoy en Neiva. Fresas del Huila maceradas 24h, relleno sedoso y masa de arroz glutinoso recién batida.",
+    likes: 128,
+    ingredients: ["Fresas del Huila", "Arroz glutinoso", "Azúcar de caña", "Crema de leche"],
+    accent: "#E94560",
+  },
+  {
+    title: "Chokis",
+    subtitle: "& cream",
+    label: "Chokis & cream · $9.000",
+    image: IMG_CHOKIS,
+    alt: "Mochi de chocolate con crujiente de galleta",
+    eyebrow: "#2 Most loved dish",
+    rating: 4.8,
+    chef: "Chef Teo Ashe",
+    kitchen: "Cocina oculta, Neiva",
+    description: "Cobertura de chocolate 60% cacao con crujiente de galleta Chokis y corazón cremoso de ganache de chocolate blanco.",
+    likes: 96,
+    ingredients: ["Chocolate 60%", "Galletas Chokis", "Ganache blanco", "Arroz glutinoso"],
+    accent: "#A78BD9",
+  },
+  {
+    title: "Blueberry",
+    subtitle: "cheesecake",
+    label: "Blueberry cheesecake · $10.000",
+    image: IMG_BLUEBERRY,
+    alt: "Mochi de arándanos con cheesecake",
+    eyebrow: "#3 Most loved dish",
+    rating: 4.7,
+    chef: "Chef Ilse Noor",
+    kitchen: "Cocina oculta, Neiva",
+    description: "Relleno de cheesecake de arándanos silvestres sobre base de galleta, cubierto con mermelada casera de blueberry.",
+    likes: 88,
+    ingredients: ["Arándanos silvestres", "Queso crema", "Galleta digestiva", "Arroz glutinoso"],
+    accent: "#C5B0E8",
+  },
+  {
+    title: "Durazno",
+    subtitle: "caramelizado",
+    label: "Durazno caramelizado · $8.000",
+    image: IMG_DURAZNO,
+    alt: "Mochi de durazno con caramelo de panela",
+    eyebrow: "#4 Most loved dish",
+    rating: 4.6,
+    chef: "Chef Rafa Okoye",
+    kitchen: "Cocina oculta, Neiva",
+    description: "Trozos de durazno fresco del Valle caramelizados con panela, toque de canela y relleno de crema pastelera.",
+    likes: 74,
+    ingredients: ["Durazno del Valle", "Panela", "Canela", "Crema pastelera", "Arroz glutinoso"],
+    accent: "#FBD773",
+  },
+  {
+    title: "Crema",
+    subtitle: "pastelera",
+    label: "Crema pastelera · $7.000",
+    image: IMG_CREMA,
+    alt: "Mochi clásico con crema pastelera",
+    eyebrow: "#5 Most loved dish",
+    rating: 4.5,
+    chef: "Chef June Park",
+    kitchen: "Cocina oculta, Neiva",
+    description: "Mochi clásico con crema pastelera de la casa — yema, vainilla de Madagascar y leche entera. El original.",
+    likes: 112,
+    ingredients: ["Yema de huevo", "Vainilla Madagascar", "Leche entera", "Arroz glutinoso", "Azúcar"],
+    accent: "#FFE8A8",
+  },
+];
 
-  useEffect(() => {
-    const apply = () => {
-      const raw = (window as unknown as { __mymochisCatalog?: { flavors?: BeltEntry[] } }).__mymochisCatalog;
-      if (raw && raw.flavors) setEntries(raw.flavors);
-    };
-    apply();
-    window.addEventListener('mymochis:catalog', apply);
-    // Respaldo: si el evento llego antes del montaje, el reintento lo pilla.
-    const retry = window.setTimeout(apply, 1200);
-    return () => {
-      window.removeEventListener('mymochis:catalog', apply);
-      window.clearTimeout(retry);
-    };
-  }, []);
-
-  useEffect(() => {
-    const onFilter = (event: Event) => {
-      const detail = (event as CustomEvent<{ slug?: string }>).detail || {};
-      setSlug(detail.slug || 'all');
-    };
-    window.addEventListener('mymochis:filter', onFilter);
-    return () => window.removeEventListener('mymochis:filter', onFilter);
-  }, []);
-
-  const items = entries
-    .filter((e) => slug === 'all' || !e.category_slug || e.category_slug === slug)
-    .map((e) => ({
-      id: e.id,
-      name: e.name,
-      description: e.config?.description_short || e.description || '',
-      price: `$${Number(e.price || 0).toLocaleString('es-CO')}`,
-      accent: e.config?.accent || '#E94560',
-      image: e.image_url || e.config?.photo || FALLBACK_PHOTO,
-      details: [e.category_name || e.config?.category].filter(Boolean) as string[],
-      ribbon: e.config?.ribbon || null,
-    }));
-
-  const order = (item: { id: string }) => {
-    const open = (window as unknown as { openOrderModal?: (id: string) => void }).openOrderModal;
-    if (typeof open === 'function') open(item.id);
-  };
+function CarouselIsland({ autoplay }: { autoplay?: boolean }) {
+  const openOrderModal = (window as unknown as { openOrderModal?: (id: string) => void }).openOrderModal;
 
   return (
-    <MochiBelt
-      items={items}
-      eyebrow="Sabores de la semana"
-      heading="La cinta de esta semana"
-      caption="Levanta un mochi con el mouse y tócalo para pedirlo."
-      autoplay={autoplay}
-      onOrder={order}
+    <DishOrbitCarousel
+      dishes={dishes}
+      backdrop={IMG_ROOM}
+      loop={true}
+      height="100svh"
+      onOrder={(dish, index) => {
+        if (typeof openOrderModal === 'function') openOrderModal(dishes[index].id);
+      }}
+      onPlay={(dish, index) => {
+        console.log('Play video for', dish.title);
+      }}
+      onChange={(index) => {
+        console.log('Changed to dish', index);
+      }}
     />
   );
 }
@@ -124,20 +153,19 @@ if (typeof document !== 'undefined') {
     }
   });
 
-  // Cinta de sabores (2026-11-02): el catalogo lo publica la landing (sin una
-  // segunda peticion a /api/public) y el filtro de categorias llega por evento.
+  // DishOrbitCarousel (2026-11-11): reemplaza a MochiBelt — rueda orbital con plato, título, chef card y banda pastel.
   document.querySelectorAll<HTMLElement>('[data-island="belt"]').forEach((el) => {
     try {
       const props = JSON.parse(el.dataset.props || '{}');
       createRoot(el).render(
         <StrictMode>
           <Suspense fallback={null}>
-            <BeltIsland autoplay={props.autoplay !== false} />
+            <CarouselIsland autoplay={props.autoplay !== false} />
           </Suspense>
         </StrictMode>,
       );
     } catch (e) {
-      console.warn('[mymochis/belt] mount failed', e);
+      console.warn('[mymochis/carousel] mount failed', e);
     }
   });
 

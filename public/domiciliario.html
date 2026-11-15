@@ -224,6 +224,20 @@ a { color: var(--sky-ink); }
     <button class="btn btn-ghost btn-sm" id="btnLogout">Salir</button>
   </div>
 
+  <!-- Mapa del pedido activo -->
+  <div id="courier-map-wrap" class="card" style="margin-bottom:16px; display:none;">
+    <h3 style="margin-bottom:12px">📍 Pedido activo en el mapa</h3>
+    <div class="maps-shell">
+      <div class="maps-frame" id="courier-map">
+        <div class="maps-placeholder" id="courier-map-placeholder">
+          <strong>Cargando mapa...</strong>
+          <span id="courier-map-placeholder-text">Inicializando Google Maps...</span>
+        </div>
+      </div>
+    </div>
+    <div id="courier-map-info" class="hint" style="margin-top:8px;"></div>
+  </div>
+
   <div id="queue"></div>
 </div>
 
@@ -506,9 +520,108 @@ a { color: var(--sky-ink); }
     var box = $('queue');
     if (!dispatches.length) {
       box.innerHTML = '<div class="empty"><b>No hay repartos</b>Cuando el administrador asigne un pedido de domicilio te aparece aquí.</div>';
+      hideCourierMap();
       return;
     }
     box.innerHTML = dispatches.map(cardHtml).join('');
+    
+    // Show map for first active dispatch with coordinates
+    var mapDispatch = active.find(function(d) {
+      return d.delivery_lat && d.delivery_lng;
+    });
+    if (mapDispatch) {
+      showCourierMap(mapDispatch);
+    } else if (active.length > 0) {
+      // No delivery coords but maybe courier location
+      showCourierMap(active[0], true);
+    } else {
+      hideCourierMap();
+    }
+  }
+
+  var courierMap = null;
+  function showCourierMap(dispatch, courierOnly) {
+    var wrap = $('courier-map-wrap');
+    var placeholder = $('courier-map-placeholder');
+    var infoEl = $('courier-map-info');
+    
+    wrap.style.display = 'block';
+    
+    // Get maps config
+    api('/api/credentials/maps-config').then(function(r) {
+      if (r.status !== 200 || !r.json.ready || !r.json.browser_key) {
+        placeholder.style.display = 'flex';
+        placeholder.innerHTML = '<strong>Google Maps no configurado</strong><span>Configurá la API key en el panel admin para ver el mapa.</span>';
+        return;
+      }
+      
+      // Import MapsPicker
+      import('/js/maps-picker.js').then(function(module) {
+        if (courierMap) { courierMap.destroy(); courierMap = null; }
+        
+        var centerLat, centerLng, zoom = 15;
+        
+        if (courierOnly) {
+          // Show courier's current location
+          var c = JSON.parse(localStorage.getItem('mymochis_courier') || '{}');
+          if (c.lat && c.lng) {
+            centerLat = c.lat;
+            centerLng = c.lng;
+            infoEl.textContent = '📍 Tu ubicación actual (no hay coordenadas del pedido)';
+          } else {
+            centerLat = 2.927; centerLng = -75.289; // Neiva default
+            infoEl.textContent = 'Sin ubicación disponible';
+          }
+        } else {
+          centerLat = dispatch.delivery_lat;
+          centerLng = dispatch.delivery_lng;
+          var dist = dispatch.delivery_distance_km ? Number(dispatch.delivery_distance_km).toFixed(1) + ' km' : '';
+          infoEl.textContent = '📦 ' + (dispatch.customer_name || 'Cliente') + ' · ' + (dispatch.delivery_address || 'Sin dirección') + (dist ? ' · ' + dist : '');
+        }
+        
+        courierMap = new module.MapsPicker({
+          container: 'courier-map',
+          apiKey: r.json.browser_key,
+          mapId: r.json.map_id,
+          readOnly: true,
+          center: { lat: centerLat, lng: centerLng },
+          zoom: zoom
+        });
+        
+        // Add marker for delivery location
+        if (!courierOnly && dispatch.delivery_lat && dispatch.delivery_lng) {
+          courierMap.addMarker({
+            lat: dispatch.delivery_lat,
+            lng: dispatch.delivery_lng,
+            title: dispatch.customer_name || 'Entrega',
+            label: '📦',
+            color: '#7BBC46'
+          });
+        }
+        
+        // Add marker for courier location
+        var c = JSON.parse(localStorage.getItem('mymochis_courier') || '{}');
+        if (c.lat && c.lng) {
+          courierMap.addMarker({
+            lat: c.lat,
+            lng: c.lng,
+            title: c.name || 'Tu ubicación',
+            label: '🏍️',
+            color: '#E94560'
+          });
+        }
+        
+        placeholder.style.display = 'none';
+      }).catch(function(e) {
+        console.error('Courier map error:', e);
+        placeholder.innerHTML = '<strong>Error cargando mapa</strong><span>' + e.message + '</span>';
+      });
+    });
+  }
+  
+  function hideCourierMap() {
+    $('courier-map-wrap').style.display = 'none';
+    if (courierMap) { courierMap.destroy(); courierMap = null; }
   }
 
   function loadQueue() {
