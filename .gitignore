@@ -28,3 +28,8 @@ blob-report/
 
 # PID del devserver (artefacto de runtime)
 devserver-pid.txt
+
+# Scripts de diagnostico: vuelcan password_hash/password_salt de la BD
+git-diagnostico-*.mjs
+check_users.mjs
+check_courier.mjs
