@@ -230,7 +230,7 @@ test('CSP — habilita Google Maps y sigue sin comodines ni frames', async () =>
 test('CSP — el archivo _headers de Cloudflare coincide con el del servidor', async () => {
   const { readFileSync } = await import('node:fs');
   const raw = readFileSync(join(ROOT, 'public', '_headers'), 'utf8');
-  const line = raw.split(/\r?\n/).find(l => l.includes('Content-Security-Policy:'));
+  const line = raw.split('\n').map(l => l.trim()).find(l => l.includes('Content-Security-Policy:'));
   assert.ok(line, '_headers debe declarar Content-Security-Policy');
   assert.match(line, /script-src[^;]*https:\/\/maps\.googleapis\.com/);
   assert.match(line, /connect-src[^;]*https:\/\/maps\.googleapis\.com/);
@@ -238,9 +238,35 @@ test('CSP — el archivo _headers de Cloudflare coincide con el del servidor', a
   assert.ok(!line.includes('*'), 'la CSP de _headers no debe usar comodines');
 });
 
+test('Permissions-Policy — _headers y el server permiten la geolocalizacion', async () => {
+  // El portal del domicillero reporta su posicion con navigator.geolocation, y
+  // de esa posicion dependen la asignacion por distancia, el precio de
+  // recogida y el mapa de tracking. Con `geolocation=()` el boton "Enviar
+  // ubicacion" no funciona en el deploy de Cloudflare aunque en el server
+  // local si: el _headers de Cloudflare manda sobre el header del server.
+  const { readFileSync } = await import('node:fs');
+  const raw = readFileSync(join(ROOT, 'public', '_headers'), 'utf8');
+  const linea = raw.split('\n').map(l => l.trim()).find(l => l.includes('Permissions-Policy:'));
+  assert.ok(linea, '_headers debe declarar Permissions-Policy');
+  assert.match(
+    linea,
+    /geolocation=\(self\)/,
+    'la geolocalizacion debe estar permitida en el deploy de Cloudflare',
+  );
+  assert.ok(
+    !/geolocation=\(\)/.test(linea),
+    'geolocation=() deja al domicillero sin poder reportar su posicion',
+  );
+
+  // Y el server dice lo mismo.
+  const res = await fetch(`${BASE}/domicILIARIO.html`);
+  const pp = res.headers.get('permissions-policy') || '';
+  assert.match(pp, /geolocation=\(self\)/, 'el server debe permitir la geolocalizacion');
+});
+
 test('el HTML del panel no contiene ninguna API key de Google Maps', async () => {
   const { readFileSync } = await import('node:fs');
-  for (const file of ['public/manage.html', 'public/tienda.html', 'public/js/maps-picker.js']) {
+  for (const file of ['public/manage.html', 'public/js/maps-picker.js']) {
     const raw = readFileSync(join(ROOT, file), 'utf8');
     assert.ok(!raw.includes('AIza'), `${file} no debe traer una API key embebida`);
   }

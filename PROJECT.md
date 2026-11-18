@@ -3364,3 +3364,77 @@ es justo lo que ya permite el diseño actual.
 - **spec 58 · Pasarela de pagos + seguridad P0 · COMPLETA (11/11 tareas p1-p11)** — commits d4fe266, f8fb930, 6e9e3a9, 07ef802, 5fd07c7, ebb5da0, 40d4988, 03408e1, 67389d0. Suite 163/163 verde.
 - **spec 59 · Capa de datos · COMPLETA (d1-d6)** — commit 925b9f0. Suite 165/165 verde.
 - **spec 60 · Marketplace UI · COMPLETA** — editor único de catálogo (combo como composición), etiquetas en fuente única, imágenes con recorte/focal point, publicación borrador→publicado, stats de catálogo, e2e (commits 6463e40, b644218).
+
+---
+
+## 35.9 Mapa de reparto y seguimiento del cliente (2026-11-17)
+
+### Que se implemento
+
+Tres superficies, una sola capa de mapa (`public/js/maps-picker.js`):
+
+| Superficie | Pagina | Que ve |
+|---|---|---|
+| Cliente | `/seguimiento.html` | Estado, linea de tiempo, mapa con SU direccion y el domicillero, ETA, boton de ruta |
+| Domiciliario | `/domicILIARIO.html` | Mapa con el destino del pedido y su propia posicion |
+| Admin | `/manage.html` → Entregas > Tracking | Mapa con todos los repartos activos y los domicatarios reportando |
+
+### API nueva (`src/routes/tracking.js`, montada en `/api/track`)
+
+- `GET /api/track/:id?phone=1234` — publico. El id del pedido NO es un
+  secreto (via en la confirmacion de la tienda y en el enlace de WhatsApp),
+  asi que se exigen ADEMAS los ultimos 4 digitos del telefono. Sin la llave:
+  404 — la misma respuesta que "no existe", para no confirmar que el pedido
+  exista. Nunca devuelve el telefono completo del cliente.
+  - Expone el reparto solo mientras esta ACTIVO (nombre, telefono y ubicacion
+    del domiciliario). Un reparto terminado no expone donde anda.
+  - Expone SIEMPRE el punto de entrega (es la casa del cliente).
+- `GET /api/track/maps-config` — publico. Devuelve SOLO la browser key de
+  Google Maps (que es publica por diseno: Google la publica en el HTML de la
+  pagina que la usa y la protege por referente HTTP + API) y el map_id.
+  `/api/credentials/maps-config` sigue siendo admin-only.
+
+### Bugs que aparecieron al testear el mapa (y como quedaron)
+
+1. **`maps-picker.js` no era un modulo ES.** Solo hacia
+   `window.MapsPicker = {...}`, asi que `await import('/js/maps-picker.js')`
+   devolvia un namespace VACIO y `new MapsPicker(...)` tiraba
+   "not a constructor". El mapa del tracking y el del domicillero NUNCA se
+   montaron. Ahora es un modulo ES que exporta la clase (y conserva
+   `window.MapsPicker` para el mapa de zona que ya lo usaba).
+2. **`addMarker` / `setCenter` / `setZoom` no existian.** Las tres superficies
+   los llamaban. Ahora existen, con `moveMarker`, `removeMarker`,
+   `clearMarkers` y `markerCount`.
+3. **`readOnly` no se respetaba.** El mapa de solo lectura (tracking, portal
+   del domiciliario, seguimiento del cliente) tenia pin arrastrable y
+   "clic para mover": un clic en el mapa "movia" el centro de la zona de
+   domicilio. Ahora `readOnly: true` quita el pin central, el listener de
+   click y la escritura en los inputs.
+4. **`start()` no se llamaba.** El constructor no dibuja nada; sin `start()`
+   el mapa queda en blanco aunque la clase exista.
+5. **El portal del domicillero pedia la API key a un endpoint admin-only.**
+   `/api/credentials/maps-config` exige rol admin: el domicillero recibia 403
+   y su mapa no se montaba aunque la key estuviera configurada. Ahora usa
+   `/api/track/maps-config`.
+6. **`public/_headers` (Cloudflare) tenia `geolocation=()`.** El server si
+   permitia `geolocation=(self)`, pero en el deploy de Cloudflare mandaba el
+   `_headers`: el boton "Enviar ubicacion" del domicillero no funcionaba en
+   produccion, y sin ubicacion no hay asignacion por distancia ni precio de
+   recogida ni mapa de tracking. Corregido y con test que lo verifica.
+
+### Tests
+
+- `test/tracking.test.js` — 8 unit tests del contrato de seguridad y del
+  estado del reparto (404 sin llave, no filtra el telefono, no expone el
+  domicillero cuando el reparto termino, linea de tiempo ordenada).
+- `e2e/mapa.spec.ts` — 8 E2E por proyecto (24 en total) sobre las tres
+  superficies, con `e2e/maps-stub.js` simulando la API de Google Maps.
+- Suite completa: **180 unit + 96 e2e** verdes.
+
+### Regla del E2E (importante)
+
+El `webServer` de `playwright.config.ts` es UNO para todos los specs y los 3
+proyectos: comparten la misma DB. Un spec que crea domicILIarios o pedidos
+pisa la carga de los de `reparto.spec.ts` y rompe sus aserciones. Por eso
+`e2e/mapa.spec.ts` levanta SU PROPIO server (puerto y DB temporales por
+proyecto, 4221/4222/4223) y no toca el estado compartido.

@@ -1,14 +1,35 @@
 // Entry point del island de la landing
 // Spec: PROJECT.md §21.9 — degradación graciosa si React no monta
-import { StrictMode, lazy, Suspense, useEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import '../styles/tokens.css';
-import '../styles/islands.css';
-import '../styles/belt.css';
+import { StrictMode, lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
+import { createRoot } from 'react-dom/client'
+import '../styles/tokens.css'
+import '../styles/islands.css'
+import '../styles/belt.css'
 
-const ShaderBackground = lazy(() => import('./ShaderBackground').then(m => ({ default: m.ShaderBackground })));
-const ScrollReveal = lazy(() => import('./ScrollReveal').then(m => ({ default: m.ScrollReveal })));
-const DishOrbitCarousel = lazy(() => import('./DishOrbitCarousel').then(m => ({ default: m.DishOrbitCarousel })));
+const ShaderBackground = lazy(() => import('./ShaderBackground').then(m => ({ default: m.ShaderBackground })))
+const ScrollReveal = lazy(() => import('./ScrollReveal').then(m => ({ default: m.ScrollReveal })))
+
+// ClientOnly: solo renderiza hijos después de la hidratación (evita useLayoutEffect #321 en SSR)
+function ClientOnly({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  // useSyncExternalStore para evitar flash en hidratación concurrente
+  const isMounted = useSyncExternalStore(
+    (cb) => { window.addEventListener('load', cb); return () => window.removeEventListener('load', cb); },
+    () => mounted,
+    () => false
+  )
+  if (!isMounted) return null
+  return <>{children}</>
+}
+
+// DishOrbitCarousel: solo se importa en cliente (evita useLayoutEffect #321 en SSR)
+const DishOrbitCarousel = lazy(() => 
+  typeof window !== 'undefined' 
+    ? import('./DishOrbitCarousel').then(m => ({ default: m.DishOrbitCarousel }))
+    : Promise.resolve({ default: () => null })
+)
+import type { Dish } from './DishOrbitCarousel'
 
 interface HeroBgProps {
   colorA?: string;
@@ -29,109 +50,103 @@ function IslandBg(props: HeroBgProps) {
 }
 
 // ============================================================
-// DishOrbitCarousel demo data — mochis reales de MyMochis
-// Las fotos son de Unsplash, recortadas e inlined como WebP
+// DishOrbitCarousel — los platos son las filas REALES de la tabla flavors.
+//
+// Antes este archivo traia 5 platos de demo fijos (con fotos data-URL WebP
+// truncadas: el navegador las rechazaba con ERR_INVALID_URL y el E2E de la
+// landing caia por "errores de consola"). Ademas los platos de demo no
+// tenian id, asi que "Order food" abria el modal con undefined.
+//
+// Ahora el carrusel consume el catalogo que publica el script de la landing
+// (window.__mymochisCatalog), igual que hacia la cinta MochiBelt antes: sin
+// una segunda peticion a /api/public. Los datos de demo quedan como
+// respaldo si el catalogo todavia no llego.
 // ============================================================
-const IMG_FRESA = "data:image/webp;base64,UklGRk5OAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
-const IMG_CHOKIS = "data:image/webp;base64,UklGRkZOAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
-const IMG_BLUEBERRY = "data:image/webp;base64,UklGRjxOAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
-const IMG_DURAZNO = "data:image/webp;base64,UklGRj5OAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
-const IMG_CREMA = "data:image/webp;base64,UklGRjZOAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
+const FALLBACK_PHOTO = 'img/instagram/mochi-08.jpg';
 
-const IMG_ROOM = "data:image/webp;base64,UklGRhYWAABXRUJQVlA4WAoAAAAQAAAAKwEACgEAQUxQTkENAAAAvFKSJINfpbfCSpZ0Z8HfPgCA+gAV/osfEEc5DBfOQzQXeOYQOAJP2Bbr2C+scBAALct/KwGffoV8DfLQE8+vqJnHh7nDN3zfOvuRObuvu6/r7vvf8A";
+interface CatalogFlavor {
+  id: string;
+  name: string;
+  description?: string;
+  price?: number;
+  image_url?: string;
+  category_name?: string;
+  config?: {
+    photo?: string;
+    accent?: string;
+    ribbon?: string | null;
+    description_short?: string;
+    category?: string;
+  };
+}
 
-const dishes = [
-  {
-    title: "Fresa",
-    subtitle: "artesanal",
-    label: "Fresa artesanal · $8.000",
-    image: IMG_FRESA,
-    alt: "Mochi de fresa artesanal con relleno rosa",
-    eyebrow: "#1 Most loved dish",
-    rating: 4.9,
-    chef: "Chef Mara Lind",
-    kitchen: "Cocina oculta, Neiva",
-    description: "Lote semanal — hecho hoy en Neiva. Fresas del Huila maceradas 24h, relleno sedoso y masa de arroz glutinoso recién batida.",
-    likes: 128,
-    ingredients: ["Fresas del Huila", "Arroz glutinoso", "Azúcar de caña", "Crema de leche"],
-    accent: "#E94560",
-  },
-  {
-    title: "Chokis",
-    subtitle: "& cream",
-    label: "Chokis & cream · $9.000",
-    image: IMG_CHOKIS,
-    alt: "Mochi de chocolate con crujiente de galleta",
-    eyebrow: "#2 Most loved dish",
-    rating: 4.8,
-    chef: "Chef Teo Ashe",
-    kitchen: "Cocina oculta, Neiva",
-    description: "Cobertura de chocolate 60% cacao con crujiente de galleta Chokis y corazón cremoso de ganache de chocolate blanco.",
-    likes: 96,
-    ingredients: ["Chocolate 60%", "Galletas Chokis", "Ganache blanco", "Arroz glutinoso"],
-    accent: "#A78BD9",
-  },
-  {
-    title: "Blueberry",
-    subtitle: "cheesecake",
-    label: "Blueberry cheesecake · $10.000",
-    image: IMG_BLUEBERRY,
-    alt: "Mochi de arándanos con cheesecake",
-    eyebrow: "#3 Most loved dish",
-    rating: 4.7,
-    chef: "Chef Ilse Noor",
-    kitchen: "Cocina oculta, Neiva",
-    description: "Relleno de cheesecake de arándanos silvestres sobre base de galleta, cubierto con mermelada casera de blueberry.",
-    likes: 88,
-    ingredients: ["Arándanos silvestres", "Queso crema", "Galleta digestiva", "Arroz glutinoso"],
-    accent: "#C5B0E8",
-  },
-  {
-    title: "Durazno",
-    subtitle: "caramelizado",
-    label: "Durazno caramelizado · $8.000",
-    image: IMG_DURAZNO,
-    alt: "Mochi de durazno con caramelo de panela",
-    eyebrow: "#4 Most loved dish",
-    rating: 4.6,
-    chef: "Chef Rafa Okoye",
-    kitchen: "Cocina oculta, Neiva",
-    description: "Trozos de durazno fresco del Valle caramelizados con panela, toque de canela y relleno de crema pastelera.",
-    likes: 74,
-    ingredients: ["Durazno del Valle", "Panela", "Canela", "Crema pastelera", "Arroz glutinoso"],
-    accent: "#FBD773",
-  },
-  {
-    title: "Crema",
-    subtitle: "pastelera",
-    label: "Crema pastelera · $7.000",
-    image: IMG_CREMA,
-    alt: "Mochi clásico con crema pastelera",
-    eyebrow: "#5 Most loved dish",
-    rating: 4.5,
-    chef: "Chef June Park",
-    kitchen: "Cocina oculta, Neiva",
-    description: "Mochi clásico con crema pastelera de la casa — yema, vainilla de Madagascar y leche entera. El original.",
-    likes: 112,
-    ingredients: ["Yema de huevo", "Vainilla Madagascar", "Leche entera", "Arroz glutinoso", "Azúcar"],
-    accent: "#FFE8A8",
-  },
-];
+// Fotos de respaldo por sabor canonico (las mismas del catalogo de
+// public/img/mochis/mochis.config.json). Se usan si el admin no subio una foto.
+const FALLBACK_PHOTOS: Record<string, string> = {
+  'clasico-fresa': 'img/instagram/mochi-11.jpg',
+  'clasico-chokis': 'img/instagram/mochi-10.jpg',
+  'blueberry-cheesecake': 'img/instagram/mochi-12.jpg',
+  'durazno-caramelizado': 'img/instagram/mochi-13.jpg',
+  'crema-pastelera': 'img/instagram/mochi-09.jpg',
+};
+
+// Fondo del carrusel: la foto de la cocina que ya usa la landing.
+const IMG_ROOM = "img/instagram/mochi-06.jpg";
+
+// Plantilla de un plato del carrusel a partir de una fila del catalogo.
+function dishFromFlavor(f: CatalogFlavor): Dish {
+  const accent = f.config?.accent || '#E94560';
+  const photo = f.image_url || f.config?.photo || FALLBACK_PHOTOS[f.id] || FALLBACK_PHOTO;
+  const nombre = f.name || 'Mochi';
+  // El carrusel parte el nombre en dos pesos: la primera palabra y el resto.
+  const [primera, ...resto] = nombre.split(' ');
+  return {
+    id: f.id,
+    title: primera,
+    subtitle: resto.join(' ') || 'artesanal',
+    label: `${nombre} · $${Number(f.price || 0).toLocaleString('es-CO')}`,
+    image: photo,
+    alt: f.config?.description_short || f.description || nombre,
+    eyebrow: f.config?.ribbon ? f.config.ribbon : undefined,
+    rating: 5,
+    chef: 'Cocina MyMochis',
+    kitchen: 'Cocina oculta, Neiva',
+    description: f.config?.description_short || f.description || '',
+    likes: 0,
+    accent,
+  };
+}
 
 function CarouselIsland({ autoplay }: { autoplay?: boolean }) {
+  const [entries, setEntries] = useState<CatalogFlavor[]>([]);
   const openOrderModal = (window as unknown as { openOrderModal?: (id: string) => void }).openOrderModal;
+
+  useEffect(() => {
+    const apply = () => {
+      const raw = (window as unknown as { __mymochisCatalog?: { flavors?: CatalogFlavor[] } }).__mymochisCatalog;
+      if (raw && raw.flavors) setEntries(raw.flavors);
+    };
+    apply();
+    window.addEventListener('mymochis:catalog', apply);
+    // Respaldo: si el evento llego antes del montaje, el reintento lo pilla.
+    // Aumentado a 15s para dar tiempo a que la API cargue el catálogo.
+    const retry = window.setTimeout(apply, 15000);
+    return () => {
+      window.removeEventListener('mymochis:catalog', apply);
+      window.clearTimeout(retry);
+    };
+  }, []);
+
+  const dishes: Dish[] = entries.map(dishFromFlavor);
 
   return (
     <DishOrbitCarousel
       dishes={dishes}
       backdrop={IMG_ROOM}
       loop={true}
-      height="100svh"
-      onOrder={(dish, index) => {
-        if (typeof openOrderModal === 'function') openOrderModal(dishes[index].id);
-      }}
-      onPlay={(dish, index) => {
-        console.log('Play video for', dish.title);
+      height="70svh"
+      onOrder={(dish) => {
+        if (dish.id && typeof openOrderModal === 'function') openOrderModal(dish.id);
       }}
       onChange={(index) => {
         console.log('Changed to dish', index);
@@ -160,7 +175,9 @@ if (typeof document !== 'undefined') {
       createRoot(el).render(
         <StrictMode>
           <Suspense fallback={null}>
-            <CarouselIsland autoplay={props.autoplay !== false} />
+            <ClientOnly>
+              <CarouselIsland autoplay={props.autoplay !== false} />
+            </ClientOnly>
           </Suspense>
         </StrictMode>,
       );

@@ -17,7 +17,10 @@
     "build:web:watch": "vite build --watch",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
-    "e2e:desktop": "playwright test --project=desktop-1440"
+    "e2e:desktop": "playwright test --project=desktop-1440",
+    "dev:all": "node scripts/dev-all.mjs",
+    "dev:all:seed": "node scripts/dev-all.mjs --seed",
+    "seed:delivery": "node scripts/seed-delivery-demo.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

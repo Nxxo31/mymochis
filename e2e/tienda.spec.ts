@@ -1,35 +1,49 @@
-// MyMochis · E2E de la tienda (spec_id=31 V1).
+// E2E del MERCADO (2026-11-17) — ahora vive en la landing.
 //
-// La tienda es donde el cliente realmente compra: elige sabor, lo mete al
-// carrito y define como lo recibe. Un fallo aca es un pedido perdido.
+// Lo que se verifica:
+//  1. el marketplace carga el catálogo y permite agregar al carrito;
+//  2. no hay overflow horizontal;
+//  3. los controles interactivos cumplen el mínimo AA de 24px;
+//  4. los botones +/- del carrito son de 44px (uso sin apuntar);
+//  5. la aurora (WebGL) se monta y el fondo deja ver el shader.
 import { test, expect } from '@playwright/test';
 
-test.describe('tienda', () => {
+test.describe('mercado', () => {
   test('carga el catalogo y agrega un producto al carrito', async ({ page }) => {
     const errores: string[] = [];
     page.on('pageerror', (e) => errores.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
 
-    await page.goto('/tienda.html');
+    await page.goto('/');
     await page.waitForTimeout(1200);
 
-    const productos = page.locator('.product-card');
+    // Scroll al marketplace
+    await page.locator('#marketplace').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+
+    const productos = page.locator('.mkt-card');
     await expect(productos.first()).toBeVisible({ timeout: 8000 });
     expect(await productos.count()).toBeGreaterThan(0);
 
     // El primer producto debe poder agregarse al carrito.
-    const addBtn = productos.first().locator('button, .add-btn, [data-add]').first();
+    const addBtn = productos.first().locator('[data-mkt-act="inc"]').first();
     if (await addBtn.count()) {
       await addBtn.click();
       await page.waitForTimeout(600);
     }
 
+    // La barra del carrito debe aparecer
+    const cartBar = page.locator('#mkt-cart-bar');
+    await expect(cartBar).toBeVisible({ timeout: 5000 });
+
     expect(errores, `errores de consola: ${errores.join(' | ')}`).toEqual([]);
   });
 
-  test('no hay overflow horizontal en la tienda', async ({ page }) => {
-    await page.goto('/tienda.html');
+  test('no hay overflow horizontal en el marketplace', async ({ page }) => {
+    await page.goto('/');
     await page.waitForTimeout(1000);
+    await page.locator('#marketplace').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
 
     const m = await page.evaluate(() => {
       const de = document.documentElement;
@@ -39,8 +53,6 @@ test.describe('tienda', () => {
         bodyScrollW: document.body.scrollWidth,
       };
     });
-    // El body puede reportar scrollWidth mayor si un hijo se sale, pero lo
-    // que el usuario PERCIBE es el scroll del documento.
     expect(
       m.scrollW,
       `scrollWidth ${m.scrollW} > innerWidth ${m.innerW} (body ${m.bodyScrollW})`,
@@ -48,8 +60,10 @@ test.describe('tienda', () => {
   });
 
   test('todo control interactivo cumple el minimo AA de 24px', async ({ page }) => {
-    await page.goto('/tienda.html');
+    await page.goto('/');
     await page.waitForTimeout(1000);
+    await page.locator('#marketplace').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
 
     const chicos = await page.evaluate(() => {
       const out: string[] = [];
@@ -67,10 +81,17 @@ test.describe('tienda', () => {
   });
 
   test('los botones +/- del carrito son de 44px (uso sin apuntar)', async ({ page }) => {
-    await page.goto('/tienda.html');
+    await page.goto('/');
     await page.waitForTimeout(1200);
+    await page.locator('#marketplace').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
 
-    const botones = page.locator('.qty-controls button');
+    // Agregar un producto para que aparezca el carrito
+    const addBtn = page.locator('.mkt-card [data-mkt-act="inc"]').first();
+    await addBtn.click();
+    await page.waitForTimeout(800);
+
+    const botones = page.locator('.mkt-qty button');
     const n = await botones.count();
     expect(n, 'no hay controles de cantidad en el carrito').toBeGreaterThan(0);
 
@@ -82,13 +103,13 @@ test.describe('tienda', () => {
   });
 
   test('la aurora se monta y el fondo deja ver el shader', async ({ page }) => {
-    await page.goto('/tienda.html');
+    await page.goto('/');
     await page.waitForTimeout(2500);
 
     const info = await page.evaluate(() => {
       const shader = document.querySelector('.page-shader');
       const canvas = shader?.querySelector('canvas');
-      const card = document.querySelector('.product-card');
+      const card = document.querySelector('.mkt-card');
       return {
         hayShader: !!shader,
         hayCanvas: !!canvas,
@@ -97,15 +118,9 @@ test.describe('tienda', () => {
       };
     });
 
-    // El shader es ambiente, no contenido: si falla, la pagina debe seguir
-    // legible por el fallback CSS. Por eso el test exige el nodo, no el canvas.
     expect(info.hayShader, 'falta el nodo .page-shader').toBe(true);
     expect(info.hayCanvas, 'el bundle no montó la aurora').toBe(true);
-
-    // El body tiene que ser translucido: es lo que deja ver la aurora.
     expect(info.bodyBg, 'el body es opaco: la aurora no se vera').toMatch(/0\.\d+|0\s*\)/);
-
-    // Las tarjetas de producto son de cristal (backdrop-filter).
     expect(info.cardFilter, 'las tarjetas no dejan ver el shader').toContain('blur');
   });
 });

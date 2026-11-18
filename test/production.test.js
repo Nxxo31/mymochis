@@ -13,7 +13,10 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 // 4177-4183, 4187, 4189-4191, 4193, 4195 y 4197 ya están tomados.
-const PORT = 4199;
+// Puerto exclusivo: 4199 ya lo usa inventory-metrics.test.js y 'node --test'
+// corre los ficheros en paralelo (dos servers en el mismo puerto =
+// EADDRINUSE y un health check que responde el server del otro test).
+const PORT = 4200;
 const BASE = `http://localhost:${PORT}`;
 const ADMIN_EMAIL = 'admin@prod.test';
 const ADMIN_PASSWORD = 'ProdTest123!';
@@ -25,11 +28,28 @@ let token;
 async function waitReady(timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (child && (child.exitCode !== null || child.signalCode !== null)) break;
+    if (child && (child.exitCode !== null || child.signalCode !== null)) {
+      throw new Error(
+        `el server del test no arranco (exit=${child.exitCode}) — revisa si el puerto ${PORT} ya esta ocupado`
+      );
+    }
     try {
       const r = await fetch(`${BASE}/api/health`, { signal: AbortSignal.timeout(2000) });
-      if (r.ok) return;
-    } catch {}
+      // El health puede responder OTRO server que ya escuche en este puerto:
+      // en ese caso nuestro child va a morir con EADDRINUSE. Comprobamos que
+      // sigue vivo antes de dar el server por listo.
+      if (r.ok) {
+        await new Promise(r2 => setTimeout(r2, 250));
+        if (child && (child.exitCode !== null || child.signalCode !== null)) {
+          throw new Error(
+            `el puerto ${PORT} ya estaba ocupado por otro proceso: este test usaria el server ajeno`
+          );
+        }
+        return;
+      }
+    } catch (e) {
+      if (e && /puerto/.test(String(e.message))) throw e;
+    }
     await new Promise(r => setTimeout(r, 300));
   }
   throw new Error('server did not start');
@@ -52,6 +72,7 @@ before(async () => {
     env: {
       ...process.env,
       PORT: String(PORT),
+      NODE_ENV: 'test',
       NEXOMOCHIS_DB_PATH: join(tmpDir, 'test.db'),
       NEXOMOCHIS_UPLOAD_DIR: join(tmpDir, 'uploads'),
       ADMIN_EMAIL,

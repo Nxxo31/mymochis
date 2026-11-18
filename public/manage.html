@@ -148,6 +148,33 @@ a:hover { text-decoration: underline; }
 .nav-item.active svg { opacity: 1; color: var(--navy-deep); }
 .nav-item svg { width: 18px; height: 18px; opacity: 0.85; }
 
+/* ============ NAV GROUPS ============ */
+.nav-group { display: flex; flex-direction: column; gap: 0; }
+.nav-group-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 8px 6px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.4px;
+  text-transform: uppercase; opacity: 0.4;
+  cursor: pointer;
+}
+.nav-group-header:hover { opacity: 0; }
+.nav-group-toggle {
+  background: none; border: 0; color: inherit;
+  font-size: 16px; line-height: 1; padding: 2px 6px;
+  cursor: pointer; opacity: 0.6;
+  border-radius: 6px; transition: all 0.15s;
+}
+.nav-group-toggle:hover { opacity: 1; background: rgba(255,255,255,0.08); }
+.nav-group-content { display: flex; flex-direction: column; gap: 4px; overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease; }
+.nav-group-content.collapsed { max-height: 0; opacity: 0; pointer-events: none; padding-top: 0; padding-bottom: 0; }
+
+.nav-section { display: none; } /* legacy - hidden */
+
+@media (max-width: 880px) {
+  .nav-group-content.collapsed { max-height: 0; }
+  .nav-group-toggle { display: flex; }
+}
+
 .sidebar-footer {
   margin-top: auto; padding: 14px 0 22px;
   border-top: 1px solid rgba(255,255,255,0.08);
@@ -205,7 +232,18 @@ a:hover { text-decoration: underline; }
    track,Overflow horizontal en cualquier ancho. */
 .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
 
-/* ============ TABLAS · densidad de herramienta ==========================
+/* ============ COLLAPSIBLE CARDS ============ */
+.card.collapsible { overflow: hidden; }
+.card.collapsible .card-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 0;
+}
+.card.collapsible .card-head h3 { margin-bottom: 4px; }
+.card.collapsible .card-head .sub { font-size: 12px; margin-top: 2px; }
+.card.collapsible .card-body { transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.2s ease; overflow: hidden; }
+.card.collapsible.collapsed .card-body { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; }
+
+/* ============ TABLES · densidad de herramienta ========================== */
    La base vive en ui.css; aqui se conservan las dos cosas que el panel
    necesita y la base no tiene: la cabecera sticky (hay tablas largas) y
    el interlineado compacto de una herramienta de trabajo. */
@@ -1195,75 +1233,102 @@ body.app-on .bg-mochis { display: none; }
 <div id="app" class="app">
 
   <aside id="sidebar" class="sidebar">
-    <div class="brand">
-      <img src="logo-mochis-land.svg" alt="" class="brand-mark" width="36" height="36">
-      <span>Mochi's Land</span>
-    </div>
+      <div class="brand">
+        <img src="logo-mochis-land.svg" alt="" class="brand-mark" width="36" height="36">
+        <span>Mochi's Land</span>
+      </div>
 
-    <div class="nav-section">General</div>
-    <div class="nav-item active" data-section="dashboard">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-      Panel
-    </div>
-    <div class="nav-item" data-section="orders">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-      Pedidos
-    </div>
-    <div class="nav-section">Operación</div>
-    <div class="nav-item" data-section="entregas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-      Entregas
-    </div>
-    <div class="nav-item" data-section="produccion">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7"/><rect x="2" y="12" width="8" height="7"/><rect x="14" y="12" width="8" height="7"/><line x1="6" y1="19" x2="6" y2="23"/><line x1="18" y1="19" x2="18" y2="23"/></svg>
-      Producción
-    </div>
-    <div class="nav-item" data-section="analisis">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
-      Análisis
-    </div>
+      <div class="nav-group">
+        <div class="nav-group-header">
+          <span>General</span>
+          <button class="nav-group-toggle" aria-expanded="true" aria-controls="nav-general">−</button>
+        </div>
+        <div class="nav-group-content" id="nav-general">
+          <div class="nav-item active" data-section="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Panel
+          </div>
+          <div class="nav-item" data-section="orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            Pedidos
+          </div>
+        </div>
+      </div>
 
-    <div class="nav-section">Catálogo</div>
-    <div class="nav-item" data-section="flavors">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 010 20"/></svg>
-      Productos
-    </div>
-    <div class="nav-item" data-section="combos">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-      Combos
-    </div>
-    <div class="nav-item" data-section="promos">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-      Promos
-    </div>
+      <div class="nav-group">
+        <div class="nav-group-header">
+          <span>Operación</span>
+          <button class="nav-group-toggle" aria-expanded="true" aria-controls="nav-operacion">−</button>
+        </div>
+        <div class="nav-group-content" id="nav-operacion">
+          <div class="nav-item" data-section="entregas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            Entregas
+          </div>
+          <div class="nav-item" data-section="produccion">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7"/><rect x="2" y="12" width="8" height="7"/><rect x="14" y="12" width="8" height="7"/><line x1="6" y1="19" x2="6" y2="23"/><line x1="18" y1="19" x2="18" y2="23"/></svg>
+            Producción
+          </div>
+          <div class="nav-item" data-section="analisis">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+            Análisis
+          </div>
+        </div>
+      </div>
 
-    <div class="nav-section">Sistema</div>
-    <div class="nav-item" data-section="recipients">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-      Números de pedido
-    </div>
+      <div class="nav-group">
+        <div class="nav-group-header">
+          <span>Catálogo</span>
+          <button class="nav-group-toggle" aria-expanded="true" aria-controls="nav-catalogo">−</button>
+        </div>
+        <div class="nav-group-content" id="nav-catalogo">
+          <div class="nav-item" data-section="flavors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 010 20"/></svg>
+            Productos
+          </div>
+          <div class="nav-item" data-section="combos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Combos
+          </div>
+          <div class="nav-item" data-section="promos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Promos
+          </div>
+        </div>
+      </div>
 
-    <div class="nav-item" data-section="creds">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-      Credenciales
-    </div>
+      <div class="nav-group">
+        <div class="nav-group-header">
+          <span>Sistema</span>
+          <button class="nav-group-toggle" aria-expanded="false" aria-controls="nav-sistema">+</button>
+        </div>
+        <div class="nav-group-content collapsed" id="nav-sistema">
+          <div class="nav-item" data-section="recipients">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            Números de pedido
+          </div>
+          <div class="nav-item" data-section="creds">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            Credenciales
+          </div>
+          <div class="nav-item" data-section="users">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            Usuarios
+          </div>
+          <div class="nav-item" data-section="config">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            Configuración
+          </div>
+        </div>
+      </div>
 
-    <div class="nav-item" data-section="users">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-      Usuarios
-    </div>
-    <div class="nav-item" data-section="config">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-      Configuración
-    </div>
-
-    <div class="sidebar-footer">
-      <div class="user-pill" id="user-email"></div>
-      <button class="btn btn-ghost btn-block" id="tour-btn" style="margin-top:8px">¿Cómo uso el panel?</button>
-      <button class="btn btn-ghost btn-block" id="logout-btn" style="margin-top:6px">Cerrar sesión</button>
-      <a href="index.html" class="btn btn-ghost btn-block" style="margin-top:6px;text-align:center">Ver landing →</a>
-    </div>
-  </aside>
+      <div class="sidebar-footer">
+        <div class="user-pill" id="user-email"></div>
+        <button class="btn btn-ghost btn-block" id="tour-btn" style="margin-top:8px">¿Cómo uso el panel?</button>
+        <button class="btn btn-ghost btn-block" id="logout-btn" style="margin-top:6px">Cerrar sesión</button>
+        <a href="index.html" class="btn btn-ghost btn-block" style="margin-top:6px;text-align:center">Ver landing →</a>
+      </div>
+    </aside>
 
 
 
@@ -1308,71 +1373,84 @@ body.app-on .bg-mochis { display: none; }
   </script>
 
     <!-- ============== DASHBOARD ============== -->
-    <section id="section-dashboard" class="section active">
-      <div class="page-head">
-        <div>
-          <h1>Panel</h1>
-          <div class="sub">Vista general de tu tienda</div>
-        </div>
-        <div class="actions" id="dash-status-actions"></div>
-      </div>
-
-      <!-- Estado rápido: pedidos pending + releases abiertos -->
-            <div class="grid grid-2" id="dash-status-row">
-              <div class="kpi crema" style="cursor:pointer" onclick="showSection('orders'); filterOrdersByStatus('pending');" title="Ir a pedidos pendientes">
-                <div class="label">Pedidos pendientes</div>
-                <div class="value" id="kpi-pending">—</div>
-                <div class="hint" id="kpi-pending-hint">requieren acción</div>
-              </div>
-              <div class="kpi mint"><div class="label">Ventanas abiertas</div><div class="value" id="kpi-open-windows">—</div><div class="hint" id="kpi-open-windows-hint">días de recogida</div></div>
+        <section id="section-dashboard" class="section active">
+          <div class="page-head">
+            <div>
+              <h1>Panel</h1>
+              <div class="sub">Vista general de tu tienda</div>
             </div>
-
-      <!-- Stock retenido: pedidos hechos que nadie ha pagado. Las unidades NO se
-           liberan solas (decisión del operador 2026-10-21): hay que cancelar el
-           pedido. Sin este aviso el operador produce para pedidos fantasma. -->
-      <div class="kpi warn" id="kpi-held-card" style="margin-top:12px;display:none">
-        <div class="label">Stock retenido por pedidos sin pagar</div>
-        <div class="value" id="kpi-held-units">—</div>
-        <div class="hint" id="kpi-held-hint">—</div>
-      </div>
-
-      <!-- KPIs principales -->
-      <div class="grid grid-4" id="kpi-grid" style="margin-top:20px">
-        <div class="kpi"><div class="label">Pedidos hoy</div><div class="value" id="kpi-today-count">—</div><div class="hint" id="kpi-today-gross">$0</div></div>
-        <div class="kpi mint"><div class="label">Últimos 7 días</div><div class="value" id="kpi-7-count">—</div><div class="hint" id="kpi-7-gross">$0</div></div>
-        <div class="kpi"><div class="label">Total acumulado</div><div class="value" id="kpi-total">—</div><div class="hint" id="kpi-total-hint">0 pedidos</div></div>
-        <div class="kpi gold"><div class="label">Ticket promedio</div><div class="value" id="kpi-ticket">—</div><div class="hint">por pedido</div></div>
-      </div>
-
-      <!-- Chart principal por día -->
-      <div class="grid grid-2" style="margin-top:20px">
-        <div class="card">
-          <h3>Ventas últimos 14 días</h3>
-          <div style="position:relative;height:180px">
-            <canvas id="chart-canvas"></canvas>
+            <div class="actions" id="dash-status-actions"></div>
           </div>
-          <div style="margin-top:10px;font-size:11px;color:var(--clay-ink-soft);display:flex;gap:8px;flex-wrap:wrap" id="chart-legend"></div>
-        </div>
-        <div class="card">
-          <h3>Pedidos por estado</h3>
-          <div style="position:relative;height:180px">
-            <canvas id="chart-status-pie"></canvas>
-          </div>
-        </div>
-      </div>
 
-      <!-- Breakdowns detallados -->
-      <div class="grid grid-2" style="margin-top:20px">
-        <div class="card">
-          <h3>Top productos</h3>
-          <div id="top-flavors" style="font-size:14px"></div>
-        </div>
-        <div class="card">
-          <h3>Por día de recogida</h3>
-          <div id="by-day"></div>
-        </div>
-      </div>
-    </section>
+          <!-- Resumen rápido: KPIs principales en grid 4 -->
+          <div class="grid grid-4" id="kpi-grid" style="margin-bottom:16px">
+            <div class="kpi"><div class="label">Pedidos hoy</div><div class="value" id="kpi-today-count">—</div><div class="hint" id="kpi-today-gross">$0</div></div>
+            <div class="kpi mint"><div class="label">Últimos 7 días</div><div class="value" id="kpi-7-count">—</div><div class="hint" id="kpi-7-gross">$0</div></div>
+            <div class="kpi"><div class="label">Total acumulado</div><div class="value" id="kpi-total">—</div><div class="hint" id="kpi-total-hint">0 pedidos</div></div>
+            <div class="kpi gold"><div class="label">Ticket promedio</div><div class="value" id="kpi-ticket">—</div><div class="hint">por pedido</div></div>
+          </div>
+
+          <!-- Estado rápido: pedidos pending + releases abiertos (side-by-side) -->
+          <div class="grid grid-2" id="dash-status-row" style="margin-top:12px;margin-bottom:16px">
+            <div class="kpi crema" style="cursor:pointer" onclick="showSection('orders'); filterOrdersByStatus('pending');" title="Ir a pedidos pendientes">
+              <div class="label">Pedidos pendientes</div>
+              <div class="value" id="kpi-pending">—</div>
+              <div class="hint" id="kpi-pending-hint">requieren acción</div>
+            </div>
+            <div class="kpi mint"><div class="label">Ventanas abiertas</div><div class="value" id="kpi-open-windows">—</div><div class="hint" id="kpi-open-windows-hint">días de recogida</div></div>
+          </div>
+
+          <!-- Stock retenido: collapsible (se muestra solo si hay) -->
+          <div class="card collapsible" id="kpi-held-card" style="margin-top:12px;display:none">
+            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+              <h3>⚠ Stock retenido por pedidos sin pagar</h3>
+              <span class="sub">Las unidades NO se liberan solas — cancelá el pedido para liberar stock</span>
+            </div>
+            <div class="card-body">
+              <div class="grid grid-2">
+                <div class="kpi warn"><div class="label">Unidades retenidas</div><div class="value" id="kpi-held-units">—</div><div class="hint" id="kpi-held-hint">—</div></div>
+                <div class="kpi"><div class="label">Pedidos sin pagar</div><div class="value" id="kpi-held-orders">—</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts: ventas + estado (side-by-side) -->
+          <div class="grid grid-2" style="margin-top:20px">
+            <div class="card">
+              <h3>Ventas últimos 14 días</h3>
+              <div style="position:relative;height:180px">
+                <canvas id="chart-canvas"></canvas>
+              </div>
+              <div style="margin-top:10px;font-size:11px;color:var(--clay-ink-soft);display:flex;gap:8px;flex-wrap:wrap" id="chart-legend"></div>
+            </div>
+            <div class="card">
+              <h3>Pedidos por estado</h3>
+              <div style="position:relative;height:180px">
+                <canvas id="chart-status-pie"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdowns detallados: collapsible -->
+          <div class="card collapsible" style="margin-top:20px">
+            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+              <h3>📊 Desgloses detallados</h3>
+              <span class="sub">Top productos y pedidos por día de recogida</span>
+            </div>
+            <div class="card-body">
+              <div class="grid grid-2">
+                <div class="card">
+                  <h3>Top productos</h3>
+                  <div id="top-flavors" style="font-size:14px"></div>
+                </div>
+                <div class="card">
+                  <h3>Por día de recogida</h3>
+                  <div id="by-day"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
     <!-- ============== ORDERS ============== -->
     <section id="section-orders" class="section">
@@ -1546,32 +1624,73 @@ body.app-on .bg-mochis { display: none; }
     </section>
 
     <!-- ============== ENTREGAS ============== -->
-    <section id="section-entregas" class="section">
-      <div class="page-head">
-        <div>
-          <h1>Entregas</h1>
-          <div class="sub">Inmediato, horarios, ventanas de salida y métodos de pago</div>
-        </div>
-      </div>
+        <section id="section-entregas" class="section">
+          <div class="page-head">
+            <div>
+              <h1>Entregas</h1>
+              <div class="sub">Inmediato, horarios, ventanas de salida y métodos de pago</div>
+            </div>
+          </div>
 
-      <div class="subtabs" id="entregas-tabs">
-        <button class="pill active" data-sub="inmediato">Inmediato</button>
-        <button class="pill" data-sub="dias-gratis">Días gratis</button>
-        <button class="pill" data-sub="horarios">Horarios</button>
-        <button class="pill" data-sub="ventanas">Ventanas</button>
-        <button class="pill" data-sub="pagos">Métodos de pago</button>
-        <button class="pill" data-sub="domiciliarios">Domiciliarios</button>
-        <button class="pill" data-sub="tracking">Tracking</button>
-      </div>
+          <!-- Grupo 1: Configuración de domicilio inmediato (principal) -->
+          <div class="card collapsible" style="margin-bottom:16px">
+            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+              <h3>🚚 Domicilio inmediato</h3>
+              <span class="sub">Configuración de entrega a domicilio y días gratis</span>
+            </div>
+            <div class="card-body">
+              <div class="subtabs" id="entregas-tabs-inmediato">
+                <button class="pill active" data-sub="inmediato">Inmediato</button>
+                <button class="pill" data-sub="dias-gratis">Días gratis</button>
+              </div>
+              <div id="entregas-inmediato" class="subtab-panel active"></div>
+              <div id="entregas-dias-gratis" class="subtab-panel"></div>
+            </div>
+          </div>
 
-      <div id="entregas-inmediato" class="subtab-panel active"></div>
-      <div id="entregas-dias-gratis" class="subtab-panel"></div>
-      <div id="entregas-horarios" class="subtab-panel"></div>
-      <div id="entregas-ventanas" class="subtab-panel"></div>
-      <div id="entregas-pagos" class="subtab-panel"></div>
-      <div id="entregas-domiciliarios" class="subtab-panel"></div>
-      <div id="entregas-tracking" class="subtab-panel"></div>
-    </section>
+          <!-- Grupo 2: Horarios y ventanas (configuración de tiempo) -->
+          <div class="card collapsible collapsed" style="margin-bottom:16px">
+            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+              <h3>🕐 Horarios y ventanas</h3>
+              <span class="sub">Horarios de recogida y ventanas de salida semanales</span>
+            </div>
+            <div class="card-body">
+              <div class="subtabs" id="entregas-tabs-horarios">
+                <button class="pill active" data-sub="horarios">Horarios</button>
+                <button class="pill" data-sub="ventanas">Ventanas</button>
+              </div>
+              <div id="entregas-horarios" class="subtab-panel active"></div>
+              <div id="entregas-ventanas" class="subtab-panel"></div>
+            </div>
+          </div>
+
+          <!-- Grupo 3: Métodos de pago -->
+          <div class="card collapsible collapsed" style="margin-bottom:16px">
+            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+              <h3>💳 Métodos de pago</h3>
+              <span class="sub">Configuración de pasarelas y cobro manual</span>
+            </div>
+            <div class="card-body">
+              <div id="entregas-pagos" class="subtab-panel active"></div>
+            </div>
+          </div>
+
+          <!-- Grupo 4: Operación de reparto -->
+          <div class="card collapsible collapsed" style="margin-bottom:16px">
+            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+              <h3>👥 Equipo de reparto</h3>
+              <span class="sub">Domiciliarios y tracking de entregas</span>
+            </div>
+            <div class="card-body">
+              <div class="subtabs" id="entregas-tabs-reparto">
+                <button class="pill active" data-sub="domiciliarios">Domiciliarios</button>
+                <button class="pill" data-sub="tracking">Tracking</button>
+              </div>
+              <div id="entregas-domiciliarios" class="subtab-panel active"></div>
+              <div id="entregas-tracking" class="subtab-panel"></div>
+            </div>
+          </div>
+        </section>
 
     <!-- ============== PAGOS ============== -->
     <section id="section-pagos" class="section">
@@ -1689,51 +1808,69 @@ body.app-on .bg-mochis { display: none; }
         </div>
       </div>
 
-      <div class="prod-layout" style="margin-top:16px">
-        <div style="display:grid;gap:16px">
-          <div class="card">
-            <div class="prod-toolbar">
-              <h3>Receta del lote</h3>
-              <button class="btn btn-sm" onclick="applySuggestedPrices()">Aplicar precio sugerido al catálogo</button>
+            <!-- Receta del lote (collapsible, abierto por defecto) -->
+            <div class="card collapsible" style="margin-top:16px">
+              <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+                <h3>📋 Receta del lote</h3>
+                <span class="sub">Insumos, costos y cantidades por lote</span>
+              </div>
+              <div class="card-body">
+                <div class="prod-toolbar">
+                  <h3>Receta del lote</h3>
+                  <button class="btn btn-sm" onclick="applySuggestedPrices()">Aplicar precio sugerido al catálogo</button>
+                </div>
+                <div class="table-wrap" style="max-height:320px;overflow:auto">
+                  <table>
+                    <thead><tr><th>Insumo</th><th>Unidad</th><th>Costo por unidad</th><th>Usado por lote</th><th>Costo en el lote</th><th></th></tr></thead>
+                    <tbody id="production-table-body"></tbody>
+                  </table>
+                </div>
+                <div class="prod-hint" id="prod-hint"></div>
+              </div>
             </div>
-            <div class="table-wrap" style="max-height:320px;overflow:auto">
-              <table>
-                <thead><tr><th>Insumo</th><th>Unidad</th><th>Costo por unidad</th><th>Usado por lote</th><th>Costo en el lote</th><th></th></tr></thead>
-                <tbody id="production-table-body"></tbody>
-              </table>
+
+            <!-- Precios y margen por producto (collapsible) -->
+            <div class="card collapsible collapsed" style="margin-top:16px">
+              <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+                <h3>💰 Precios y margen por producto</h3>
+                <span class="sub">Comparación precio actual vs margen real vs objetivo</span>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap" style="max-height:360px;overflow:auto">
+                  <table>
+                    <thead><tr><th>Producto</th><th>Precio actual</th><th>Margen real</th><th>Objetivo</th><th>Diferencia</th><th>Vendidas</th><th>Acción</th></tr></thead>
+                    <tbody id="prod-products-body"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <div class="prod-hint" id="prod-hint"></div>
-          </div>
 
-          <div class="card">
-            <h3>Precios y margen por producto</h3>
-            <div class="table-wrap" style="max-height:360px;overflow:auto">
-              <table>
-                <thead><tr><th>Producto</th><th>Precio actual</th><th>Margen real</th><th>Objetivo</th><th>Diferencia</th><th>Vendidas</th><th>Acción</th></tr></thead>
-                <tbody id="prod-products-body"></tbody>
-              </table>
+            <!-- Lote, margen y mercado (collapsible) -->
+            <div class="card collapsible collapsed" style="margin-top:16px">
+              <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+                <h3>📊 Lote, margen y mercado</h3>
+                <span class="sub">Configuración de lote, margen objetivo y referencia de mercado</span>
+              </div>
+              <div class="card-body">
+                <div style="display:grid;gap:16px">
+                  <div class="card">
+                    <h3>Lote, margen y mercado</h3>
+                    <div class="form-group"><label>Unidades por lote</label><input type="number" id="prod-units" value="50" min="1" step="1"></div>
+                    <div class="form-group"><label>Margen objetivo (%)</label><input type="number" id="prod-target" value="70" min="1" max="99" step="1"></div>
+                    <div class="form-group"><label>Referencia de mercado por unidad (COP)</label><input type="number" id="prod-market" value="0" min="0" step="500"><div class="hint">Precio promedio que ves en el mercado. Opcional.</div></div>
+                    <div class="form-group"><label>Fecha de la referencia</label><input type="date" id="prod-market-date"></div>
+                    <button class="btn btn-primary btn-block" onclick="saveProduccionSettings()">Guardar</button>
+                    <div class="prod-hint" id="prod-hint2"></div>
+                  </div>
+
+                  <div class="card">
+                    <h3>Costo vs precio</h3>
+                    <div class="chart-shell sm"><canvas id="prod-chart" role="img" aria-label="Comparación entre costo por unidad, precio sugerido y precio promedio del catálogo"></canvas></div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-
-        <div style="display:grid;gap:16px">
-          <div class="card">
-            <h3>Lote, margen y mercado</h3>
-            <div class="form-group"><label>Unidades por lote</label><input type="number" id="prod-units" value="50" min="1" step="1"></div>
-            <div class="form-group"><label>Margen objetivo (%)</label><input type="number" id="prod-target" value="70" min="1" max="99" step="1"></div>
-            <div class="form-group"><label>Referencia de mercado por unidad (COP)</label><input type="number" id="prod-market" value="0" min="0" step="500"><div class="hint">Precio promedio que ves en el mercado. Opcional.</div></div>
-            <div class="form-group"><label>Fecha de la referencia</label><input type="date" id="prod-market-date"></div>
-            <button class="btn btn-primary btn-block" onclick="saveProduccionSettings()">Guardar</button>
-            <div class="prod-hint" id="prod-hint2"></div>
-          </div>
-
-          <div class="card">
-            <h3>Costo vs precio</h3>
-            <div class="chart-shell sm"><canvas id="prod-chart" role="img" aria-label="Comparación entre costo por unidad, precio sugerido y precio promedio del catálogo"></canvas></div>
-          </div>
-        </div>
-      </div>
-    </section>
+          </section>
 
     <!-- ============== ANÁLISIS DE DEMANDA ============== -->
     <section id="section-analisis" class="section">
@@ -1824,7 +1961,7 @@ body.app-on .bg-mochis { display: none; }
 
 <div id="toast" class="toast"></div>
 
-<script src="/js/maps-picker.js"></script>
+<script type="module" src="/js/maps-picker.js"></script>
 <script>
 const API = '/api';
 const TOKEN_KEY = 'mymochis_token';
@@ -1928,7 +2065,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   }
 
   try {
-    const { json: { token, user } } = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    const { token, user } = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
     _token = token; _user = user;
     localStorage.setItem(TOKEN_KEY, token);
     clearLockoutState();
@@ -2071,6 +2208,17 @@ document.querySelectorAll('.nav-item').forEach(el => {
   };
 });
 
+// Nav-group toggle
+document.querySelectorAll('.nav-group-toggle').forEach(btn => {
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const content = document.getElementById(btn.getAttribute('aria-controls'));
+    const isCollapsed = content.classList.toggle('collapsed');
+    btn.textContent = isCollapsed ? '+' : '−';
+    btn.setAttribute('aria-expanded', (!isCollapsed).toString());
+  };
+});
+
 function showSection(name) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('section-' + name).classList.add('active');
@@ -2112,7 +2260,7 @@ const render = {
     document.getElementById('kpi-ticket').textContent = fmt(m.totals.avg_ticket);
 
     // Status pills
-    const pending = (m.by_status && m.by_status.pending) || 0;
+        const pending = (m.by_status_map && m.by_status_map.pending) || 0;
     document.getElementById('kpi-pending').textContent = pending;
     document.getElementById('kpi-pending-hint').textContent = pending > 0 ? 'requieren acción ahora' : 'todo al día';
     const openWindows = (_openWindows || []).length;
@@ -2217,7 +2365,7 @@ const render = {
       ? m.top_flavors.map(([id, qty]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${flavorNames[id] || id}</span><strong>${qty}</strong></div>`).join('')
       : '<div style="opacity:0.5;font-size:13px">Sin ventas aún</div>';
 
-    document.getElementById('by-day').innerHTML = Object.entries(m.by_pickup_day)
+    document.getElementById('by-day').innerHTML = Object.entries(m.by_pickup_day_map || {})
       .map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${k === 'undefined' || k === 'null' || !k ? 'Sin día' : k}</span><strong>${v}</strong></div>`).join('') || '<div style="opacity:0.5;font-size:13px">Sin pedidos</div>';
   },
 
@@ -2668,7 +2816,7 @@ async function renderUploadGallery() {
   const gallery = document.getElementById('flavor-gallery');
   if (!gallery) return;
   try {
-    const { json: { files } } = await api(`/uploads?category=${encodeURIComponent(_uploadCategory)}&t=${Date.now()}`);
+    const { files } = await api(`/uploads?category=${encodeURIComponent(_uploadCategory)}&t=${Date.now()}`);
     _uploads = files;
     if (!files.length) {
       gallery.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--ink-soft);font-size:12px;padding:14px">Sin archivos en esta categoría. Arrastra o haz clic para subir.</div>';
@@ -2849,25 +2997,29 @@ function openComboModal(combo) {
         await api(`/combos/${combo.id}`, { method: 'PUT', body: JSON.stringify(body) });
       } else {
         const created = await api('/combos', { method: 'POST', body: JSON.stringify(body) });
-        savedComboId = created.json?.id;
+        savedComboId = created.id;
       }
+      // Guardar la composicion del combo (spec 60: combo = composicion de
+      // productos). Va DENTRO del try del onsubmit: como bloque suelto en
+      // scope de modulo el `await` de arriba era top-level await, que en un
+      // <script> clasico es un SyntaxError — mataba TODO el script inline y
+      // con el el login del panel (y todo lo demas) dejo de funcionar.
+      try {
+        if (savedComboId) {
+          const currentItems = await api(`/combos/${savedComboId}/items`);
+          for (const it of currentItems || []) {
+            await api(`/combos/${savedComboId}/items/${it.id}`, { method: 'DELETE' });
+          }
+          for (const it of items) {
+            await api(`/combos/${savedComboId}/items`, { method: 'POST', body: JSON.stringify(it) });
+          }
+        }
+      } catch (err) { /* no bloquear el guardado del combo si fallan los items */ }
       toast('Combo guardado', 'success');
       closeModal();
       await loadAll(); render.combos();
     } catch (err) { toast('Error: ' + err.message, 'error'); }
   };
-  // Guardar composición del combo (spec 60: combo = composición de productos)
-  try {
-    if (savedComboId) {
-      const currentItems = await api(`/combos/${savedComboId}/items`);
-      for (const it of currentItems.json || []) {
-        await api(`/combos/${savedComboId}/items/${it.id}`, { method: 'DELETE' });
-      }
-      for (const it of items) {
-        await api(`/combos/${savedComboId}/items`, { method: 'POST', body: JSON.stringify(it) });
-      }
-    }
-  } catch (err) { /* no bloquear el guardado del combo si fallan los items */ }
 };
 
 function addComboItem() {
@@ -3009,19 +3161,26 @@ async function deleteSocial(id) {
 // ============ ENTREGAS ============
 const ENTREGAS_DAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 
-document.querySelectorAll('#entregas-tabs .pill').forEach(p => {
-  p.onclick = () => {
-    document.querySelectorAll('#entregas-tabs .pill').forEach(x => x.classList.remove('active'));
-    p.classList.add('active');
-    document.querySelectorAll('.subtab-panel').forEach(x => x.classList.remove('active'));
-    document.getElementById('entregas-' + p.dataset.sub).classList.add('active');
-    render.entregasSub(p.dataset.sub);
-  };
+// Inicializa todos los grupos de sub-tabs de Entregas
+['entregas-tabs-inmediato', 'entregas-tabs-horarios', 'entregas-tabs-reparto'].forEach(groupId => {
+  document.querySelectorAll('#' + groupId + ' .pill').forEach(p => {
+    p.onclick = () => {
+      const group = p.closest('.subtabs');
+      group.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      group.nextElementSibling.querySelectorAll('.subtab-panel').forEach(x => x.classList.remove('active'));
+      document.getElementById('entregas-' + p.dataset.sub).classList.add('active');
+      render.entregasSub(p.dataset.sub);
+    };
+  });
 });
 
 render.entregas = function() {
-  const active = document.querySelector('#entregas-tabs .pill.active');
-  render.entregasSub(active ? active.dataset.sub : 'inmediato');
+  // Renderiza la sub-tab activa en cada grupo
+  ['inmediato', 'horarios', 'reparto'].forEach(group => {
+    const active = document.querySelector('#entregas-tabs-' + group + ' .pill.active');
+    if (active) render.entregasSub(active.dataset.sub);
+  });
 };
 
 window.toggleCourier = async function(payload) {
@@ -3209,7 +3368,7 @@ render.entregasTracking = async function() {
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Pedido</th><th>Cliente</th><th>Domiciliario</th><th>Estado</th><th>Distancia</th><th>Ubicación</th></tr>
+              <tr><th>Pedido</th><th>Cliente</th><th>Domiciliario</th><th>Estado</th><th>Distancia</th><th>Ubicación</th><th>Ruta</th></tr>
             </thead>
             <tbody>
               ${activeDispatches.length ? activeDispatches.map(d => `
@@ -3220,8 +3379,11 @@ render.entregasTracking = async function() {
                   <td><span class="tag ${d.status === 'on_way' ? 'paid' : d.status === 'picked_up' ? 'pending' : 'cancelled'}">${d.status}</span></td>
                   <td>${d.distance_km ? d.distance_km.toFixed(1) + ' km' : '—'}</td>
                   <td>${d.delivery_address ? '📍 ' + escapeHtml(d.delivery_address.slice(0, 40)) + '...' : d.delivery_lat && d.delivery_lng ? '📍 Coordenadas' : '—'}</td>
+                  <td>${d.delivery_lat && d.delivery_lng
+                    ? `<a class="btn btn-sm btn-secondary" href="https://www.google.com/maps/dir/?api=1&destination=${d.delivery_lat},${d.delivery_lng}" target="_blank" rel="noopener" title="Abrir la ruta en Google Maps">🧭 Ruta</a>`
+                    : '<span class="sub">—</span>'}</td>
                 </tr>
-              `).join('') : '<tr><td colspan="6" class="empty">No hay repartos activos</td></tr>'}
+              `).join('') : '<tr><td colspan="7" class="empty">No hay repartos activos</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -3251,7 +3413,15 @@ render.entregasTracking = async function() {
   // Initialize map if ready
   if (mapsReady) {
     try {
+      // El modulo ES exporta la clase de verdad. Antes se hacia
+      // `const { MapsPicker } = await import(...)` sobre un archivo que solo
+      // asignaba window.MapsPicker: el namespace venia VACIO y
+      // `new MapsPicker(...)` tiraba "not a constructor" (mapa muerto).
       const { MapsPicker } = await import('/js/maps-picker.js');
+      if (window.trackingMap) {
+        try { window.trackingMap.destroy(); } catch {}
+        window.trackingMap = null;
+      }
       window.trackingMap = new MapsPicker({
         container: 'tracking-map',
         apiKey: mapsCfg.browser_key,
@@ -3260,10 +3430,21 @@ render.entregasTracking = async function() {
         center: { lat: 2.927, lng: -75.289 }, // Neiva default
         zoom: 12
       });
-      
-      // Add markers for couriers
-      couriers.filter(c => c.active && c.lat && c.lng).forEach(c => {
+      // start() es obligatorio: el constructor no dibuja nada.
+      const ok = await window.trackingMap.start();
+      if (!ok) {
+        const ph = document.getElementById('tracking-map-placeholder-text');
+        if (ph) ph.textContent = 'No pudimos cargar el mapa. Revisá la API key en Credenciales.';
+      } else {
+        const ph = document.getElementById('tracking-map-placeholder');
+        if (ph) ph.style.display = 'none';
+      }
+
+      // Marcadores: el domiciliario (quien mueve) y el pedido (a donde va).
+      const conUbicacion = couriers.filter(c => c.active && c.lat && c.lng);
+      conUbicacion.forEach(c => {
         window.trackingMap.addMarker({
+          id: `courier-${c.id}`,
           lat: c.lat,
           lng: c.lng,
           title: c.name,
@@ -3271,26 +3452,22 @@ render.entregasTracking = async function() {
           color: '#E94560'
         });
       });
-      
-      // Add markers for active dispatches
       activeDispatches.forEach(d => {
         if (d.delivery_lat && d.delivery_lng) {
           window.trackingMap.addMarker({
+            id: `pedido-${d.id}`,
             lat: d.delivery_lat,
             lng: d.delivery_lng,
-            title: `Pedido ${d.order_id.slice(0, 8)}`,
+            title: `Pedido ${d.order_id.slice(0, 8)} · ${d.customer_name || 'cliente'}`,
             label: '📦',
             color: '#7BBC46'
           });
-        } else if (d.courier_lat && d.courier_lng) {
-          // If order doesn't have coords but courier does, show courier location
         }
       });
-      
-      document.getElementById('tracking-map-placeholder').style.display = 'none';
     } catch (e) {
       console.error('Tracking map init error:', e);
-      document.getElementById('tracking-map-placeholder-text').textContent = 'Error cargando el mapa: ' + e.message;
+      const ph = document.getElementById('tracking-map-placeholder-text');
+      if (ph) ph.textContent = 'Error cargando el mapa: ' + e.message;
     }
   }
   
@@ -4027,7 +4204,7 @@ render.cobrosPayments = async function() {
   const el = document.getElementById('cobros-payments');
   if (!el) return;
   try {
-    const { json: { payments } } = await api('/payments?limit=15');
+    const { payments } = await api('/payments?limit=15');
     const statePill = s => ({
       SUCCEEDED: '<span class="pill" style="background:var(--success,#22c55e);color:#fff">Pagado</span>',
       REQUIRES_ACTION: '<span class="pill" style="background:#f59e0b;color:#fff">Por aprobar</span>',
@@ -4332,7 +4509,7 @@ window.deleteCred = async function(provider, field) {
 
 render.credsAudit = async function() {
   try {
-    const { json: { entries } } = await api('/credentials/audit?limit=60');
+    const { entries } = await api('/credentials/audit?limit=60');
     document.getElementById('modal-content').innerHTML = `
       <h2>Auditoría de credenciales</h2>
       ${entries.length ? `<div style="max-height:55vh;overflow:auto">

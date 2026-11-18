@@ -1004,6 +1004,290 @@ footer .privacy-note {
 }
 .combo-img-blob svg { width: 46%; height: auto; opacity: .8; }
 
+/* ==========================================================================
+   MERCADO (2026-11-17) — el marketplace que vivia en tienda.html ahora es
+   una SECCION de la landing. Y la pagina tienda.html se elimino.
+   Reglas de la casa: ninguna superficie es un bloque opaco; el fondo deja ver
+   la aurora; los targets tactiles son de 44px (WCAG 2.2 · 2.5.8).
+   ========================================================================== */
+.market { padding: 88px 0 40px; }
+.market__head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap; margin-bottom: 26px;
+}
+.market__chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.mkt-chip {
+  padding: 9px 16px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--clay-surface); color: var(--clay-ink-soft);
+  font-family: var(--font-body); font-weight: 700; font-size: 13px;
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+  transition: all 0.18s;
+  min-height: 44px;
+}
+.mkt-chip:hover { color: var(--clay-ink); }
+.mkt-chip.active {
+  background: var(--mochi-fresa); color: var(--mochi-fresa-d);
+  box-shadow: var(--clay-shadow-sm), inset 1px -1px 2px rgba(255,255,255,0.6);
+}
+
+.mkt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+.mkt-card {
+  background: color-mix(in srgb, var(--clay-surface) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 26px; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: var(--clay-shadow-md), inset 3px -3px 6px rgba(255,255,255,0.85);
+  transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s;
+  position: relative;
+}
+.mkt-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--clay-shadow-hover), inset 3px -3px 6px rgba(255,255,255,0.85);
+}
+.mkt-card__photo {
+  aspect-ratio: 1/1; overflow: hidden; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--mochi-crema);
+}
+.mkt-card__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mkt-card__fallback {
+  width: 62%; height: 62%; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--mochi-fresa); color: #fff;
+  font-family: var(--font-display); font-weight: 800; font-size: 22px;
+  box-shadow: inset -4px 4px 10px rgba(120,80,40,0.22), inset 4px -4px 10px rgba(255,255,255,0.95);
+}
+.mkt-card__ribbon {
+  position: absolute; top: 12px; right: 12px; z-index: 3;
+  background: var(--sakura-ink); color: #fff;
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+  box-shadow: var(--clay-shadow-sm), inset 1px -1px 2px rgba(255,255,255,0.3);
+}
+.mkt-card__body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+.mkt-card__name {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  color: var(--clay-ink); margin-bottom: 3px;
+}
+.mkt-card__desc {
+  font-size: 12px; color: var(--clay-ink-soft); line-height: 1.45;
+  margin-bottom: 10px; flex: 1;
+}
+.mkt-card__price {
+  font-family: var(--font-display); font-size: 20px; font-weight: 800;
+  color: var(--mochi-fresa-d); letter-spacing: -0.4px;
+}
+
+/* Contador +/- : 44px, se toca con el pulgar sin apuntar */
+.mkt-qty {
+  display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px;
+  align-items: stretch; border-radius: 14px;
+  background: var(--clay-canvas-2); box-shadow: var(--clay-inset-sm);
+  padding: 4px; margin-top: 10px;
+}
+.mkt-qty button {
+  border: 0; background: var(--clay-surface); color: var(--clay-ink);
+  font-family: var(--font-display); font-size: 18px; font-weight: 700;
+  border-radius: 10px; cursor: pointer; min-height: 44px;
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+  transition: all 0.15s;
+}
+.mkt-qty button:hover { box-shadow: var(--clay-shadow-sm); }
+.mkt-qty button:active { box-shadow: var(--clay-inset-sm); }
+.mkt-qty__val {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 16px;
+  color: var(--clay-ink);
+}
+
+/* ---- Cocina de hoy: los stats en vivo que vivian en cocina.html ---- */
+.kitchen-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px; margin: 26px 0 0;
+}
+.kitchen-stat {
+  background: color-mix(in srgb, var(--clay-surface) 78%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 20px; padding: 16px 18px; text-align: center;
+  box-shadow: var(--clay-shadow-sm), inset 2px -2px 5px rgba(255,255,255,0.7);
+}
+.kitchen-stat b {
+  display: block; font-family: var(--font-display); font-size: 26px;
+  font-weight: 800; color: var(--clay-ink); line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kitchen-stat span {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--clay-ink-soft);
+}
+.kitchen-stat.live b { color: var(--mochi-fresa-d); }
+.kitchen-stat.cutoff b { color: var(--sky-ink); font-size: 22px; }
+
+/* ---- Barra del carrito (fija abajo) ---- */
+.mkt-cart-bar {
+  display: none;
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  width: calc(100% - 28px); max-width: 560px; z-index: 90;
+  background: var(--clay-surface);
+  border-radius: 999px; padding: 12px 14px 12px 18px;
+  box-shadow: var(--clay-shadow-hover), inset 3px -3px 8px rgba(255,255,255,0.85);
+  align-items: center; gap: 12px;
+}
+.mkt-cart-bar.visible { display: flex; animation: mktBarIn 0.4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes mktBarIn {
+  from { transform: translateX(-50%) translateY(120%); opacity: 0; }
+  to   { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+.mkt-cart-bar__info { flex: 1; min-width: 0; }
+.mkt-cart-bar__count { font-size: 13px; font-weight: 700; color: var(--clay-ink); }
+.mkt-cart-bar__total {
+  font-family: var(--font-display); font-size: 20px; font-weight: 800;
+  color: var(--mochi-fresa-d); margin-top: 1px;
+}
+.mkt-cart-bar__cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--mochi-fresa); color: var(--mochi-fresa-d);
+  border: 0; padding: 13px 20px; border-radius: 999px;
+  font-family: var(--font-body); font-weight: 700; font-size: 14px;
+  cursor: pointer; white-space: nowrap; min-height: 44px;
+  box-shadow: var(--clay-shadow-sm), inset 2px -2px 4px rgba(255,255,255,0.7);
+  transition: all 0.2s;
+}
+.mkt-cart-bar__cta:hover { transform: translateY(-1px); box-shadow: var(--clay-shadow-md); }
+
+/* ---- Lineas del pedido dentro del modal ---- */
+.mkt-line {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 9px 12px; border-radius: 14px;
+  background: var(--clay-canvas); border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.mkt-line__name { font-weight: 700; font-size: 14px; flex: 1; min-width: 0; }
+.mkt-line__price { font-family: var(--font-display); font-weight: 700; color: var(--mochi-fresa-d); font-size: 14px; }
+.mkt-line__remove {
+  background: transparent; border: 0; color: var(--danger); font-weight: 800;
+  font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 8px;
+  min-width: 32px; min-height: 32px;
+}
+.mkt-line__remove:hover { background: var(--danger-soft); }
+
+/* ---- Datos del pedido en el modal (grupos numerados) ---- */
+.mkt-group { border: 0; padding: 0; margin: 0 0 22px; }
+.mkt-group__title {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  color: var(--ink); margin-bottom: 12px; padding: 0;
+}
+.mkt-group__num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; flex: none; border-radius: 50%;
+  background: var(--sakura-ink); color: #fff;
+  font-family: var(--font-body); font-size: 13px; font-weight: 800;
+  box-shadow: var(--clay-shadow-xs);
+}
+.mkt-mode {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+}
+.mkt-mode button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; min-height: 74px; padding: 10px;
+  border: 2px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface); color: var(--ink);
+  font-family: var(--font-body); font-weight: 700; font-size: 13px;
+  cursor: pointer; text-align: center;
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+  transition: all 0.18s;
+}
+.mkt-mode button:hover { transform: translateY(-2px); }
+.mkt-mode button.active {
+  border-color: var(--sakura-ink); background: var(--sakura-soft); color: var(--sakura-ink);
+  box-shadow: var(--clay-shadow-sm), inset 0 0 0 1px var(--sakura-ink);
+}
+.mkt-mode__ico { font-size: 21px; line-height: 1; }
+
+.mkt-total {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 16px; background: var(--mochi-crema);
+  border-radius: 18px; margin: 4px 0 14px;
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+}
+.mkt-total__row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; font-size: 13.5px; color: var(--clay-ink-soft);
+}
+.mkt-total__row.free { color: var(--ok); font-weight: 800; }
+.mkt-total__main {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding-top: 9px; border-top: 1px dashed rgba(0,0,0,0.10);
+}
+.mkt-total__main span { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--clay-ink-soft); }
+.mkt-total__main strong { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--mochi-fresa-d); }
+
+/* ---- Confirmacion: id del pedido, pasarela y seguimiento ---- */
+.mkt-ok {
+  text-align: center; padding: 1rem 0 0.5rem;
+}
+.mkt-ok__stamp {
+  width: 74px; height: 74px; margin: 0 auto 14px;
+  background: var(--mochi-matcha); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--clay-shadow-sm), inset 3px -3px 6px rgba(255,255,255,0.7);
+  font-size: 32px;
+}
+.mkt-ok h3 { font-family: var(--font-display); font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+.mkt-id {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  background: var(--clay-canvas-2); color: var(--clay-ink);
+  padding: 7px 14px; border-radius: 999px; margin: 4px 0 14px;
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+  word-break: break-all;
+}
+.mkt-id button {
+  border: 0; background: transparent; cursor: pointer; font-size: 15px;
+  padding: 2px 4px; border-radius: 6px; line-height: 1;
+}
+.mkt-id button:hover { background: var(--clay-canvas-3); }
+.mkt-ok__actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.mkt-ok__actions .btn { flex: 1 1 150px; }
+.mkt-note {
+  font-size: 12.5px; color: var(--clay-ink-soft); margin-top: 10px; line-height: 1.5;
+}
+.mkt-live {
+  margin-top: 14px; padding: 12px 14px; border-radius: 16px;
+  background: var(--clay-canvas-2); text-align: left;
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+}
+.mkt-live__head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; margin-bottom: 6px; }
+.mkt-live__row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--clay-ink-soft); }
+.mkt-fix {
+  margin-top: 14px; text-align: left;
+  border: 1px dashed var(--line-strong); border-radius: 16px; padding: 12px 14px;
+}
+
+@media (max-width: 880px) {
+  .market { padding: 60px 0 30px; }
+  .mkt-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .mkt-card__body { padding: 13px 14px 16px; }
+  .mkt-card__name { font-size: 15px; }
+}
+@media (max-width: 480px) {
+  .mkt-grid { grid-template-columns: repeat(2, 1fr); }
+  .mkt-mode { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .mkt-cart-bar { padding: 10px 12px 10px 16px; gap: 8px; }
+  .mkt-cart-bar__cta { padding: 12px 14px; font-size: 13px; }
+}
+
 
 
 </style>
@@ -1096,6 +1380,36 @@ footer .privacy-note {
         <p>Mar–Sáb · 3pm a 7pm en nuestra cocina oculta en Neiva. Te confirmamos el punto exacto por WhatsApp.</p>
       </li>
     </ol>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     MERCADO (2026-11-17) — la tienda se fusiono aqui. Lo que era
+     tienda.html (catalogo + carrito + checkout) es ahora esta seccion, y la
+     pagina tienda.html se elimino. La pasarela de pago, el domicilio con
+     cotizacion, el id de pedido para rectificar y el seguimiento del
+     domiciliario viven en el modal que abre el carrito.
+     ========================================================================== -->
+<section class="market" id="marketplace">
+  <div class="container">
+    <div class="market__head">
+      <div class="section-head" style="margin-bottom:0">
+        <span class="section-eyebrow">Mercado</span>
+        <h2 class="section-title">Armá tu pedido</h2>
+        <p class="section-sub">Elegí sabores y combos, decidí si lo recogés o te lo llevamos, y pagás como quieras.</p>
+      </div>
+      <div class="market__chips" id="mkt-chips"></div>
+    </div>
+
+    <div class="mkt-grid" id="mkt-grid"></div>
+
+    <!-- Cocina de hoy: los numeros en vivo que vivian en cocina.html -->
+    <div class="kitchen-strip" id="kitchen-strip">
+      <div class="kitchen-stat"><b id="kstat-cooked">—</b><span>cocinados hoy</span></div>
+      <div class="kitchen-stat live"><b id="kstat-reserved">—</b><span>ya apartados</span></div>
+      <div class="kitchen-stat"><b id="kstat-left">—</b><span>disponibles</span></div>
+      <div class="kitchen-stat cutoff"><b id="kstat-cutoff">—</b><span>cierra en</span></div>
+    </div>
   </div>
 </section>
 
@@ -1271,14 +1585,15 @@ footer .privacy-note {
           <li><a href="#flavors">Ver sabores</a></li>
           <li><a href="#combos">Combos</a></li>
           <li><a href="#releases">Próximas salidas</a></li>
+          <li><a href="/seguimiento.html">🗺️ Seguir mi pedido</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>Cada semana, un lote nuevo · hecho con cariño en el Huila</span>
-      <span class="footer-owner">Propiedad de <strong>NX-Studio</strong> · Estudio de desarrollo de software</span>
-      <a class="footer-link" href="/tienda.html" style="color:var(--clay-ink-soft)">Armar mi pedido →</a>
-    </div>
+          <span>Cada semana, un lote nuevo · hecho con cariño en el Huila</span>
+          <span class="footer-owner">Propiedad de <strong>NX-Studio</strong> · Estudio de desarrollo de software</span>
+          <a class="footer-link" href="/#marketplace" style="color:var(--clay-ink-soft)">Armar mi pedido →</a>
+        </div>
     <p class="privacy-note"><strong>Tratamiento de datos personales:</strong> Al hacer tu pedido recopilamos tu nombre, número de WhatsApp y, para entregas a domicilio, tu dirección. Estos datos se usan únicamente para procesar, cobrar y entregar tu pedido, y avisarte cuando tu lote esté listo. No compartimos tu información con terceros. Puedes consultar, corregir o eliminar tus datos escribiéndonos por WhatsApp. Responsable: <strong>NX-Studio</strong>.</p>
   </div>
 </footer>
@@ -1286,6 +1601,14 @@ footer .privacy-note {
 <!-- MODAL: configurar WhatsApp (se gestiona desde el panel admin) -->
 
 <script>
+// Global error handler para debugging
+window.addEventListener('error', (e) => {
+  console.error('[Global Error]', e.error?.stack || e.message);
+});
+window.addEventListener('unhandledrejection', (e) => {
+  console.error('[Unhandled Rejection]', e.reason?.stack || e.reason);
+});
+
 const API_BASE = '/api';
 
 let APP_CONFIG = null;
@@ -1296,6 +1619,7 @@ async function loadConfig() {
     if (res.ok) {
       const data = await res.json();
       APP_CONFIG = data.config;
+      catalog = data;  // <- ASIGNAR EL CATALOGO GLOBAL
       // F2-04: el admin elige la foto del hero desde el panel (seccion Fotos,
       // config.hero_image_url). Sin esa config la landing mantiene la foto local.
       const heroPhoto = document.getElementById('hero-photo');
@@ -1329,22 +1653,28 @@ async function loadConfig() {
         track.innerHTML = pills + pills;
       }
       if (data.flavors?.length) FLAVORS.length = 0, FLAVORS.push(...data.flavors.filter(f => f.available !== 0).map(f => ({ id: f.id, name: f.name, price: f.price, description: f.description || '', image_url: f.image_url || null, category_id: f.category_id, category_slug: f.category_slug || null })));
-            if (data.combos?.length) COMBOS.length = 0, COMBOS.push(...data.combos.filter(c => c.available !== 0));
-            CATEGORIES = data.categories || [];
-            PROMOS = data.promos || [];
-            PAYMENT_METHODS = data.payment_methods || [];
-            DELIVERY_SCHEDULE = data.delivery_schedule || [];
-            DELIVERY_CONFIG = data.delivery_config || null;
-            RELEASE_WINDOWS = data.release_windows || [];
-            BUSINESS_DATE = data.business_date || new Date().toISOString().slice(0, 10);
-            applySocialLinksFromConfig();
+      if (data.combos?.length) COMBOS.length = 0, COMBOS.push(...data.combos.filter(c => c.available !== 0));
+      CATEGORIES = data.categories || [];
+      PROMOS = data.promos || [];
+      PAYMENT_METHODS = data.payment_methods || [];
+      DELIVERY_SCHEDULE = data.delivery_schedule || [];
+      DELIVERY_CONFIG = data.delivery_config || null;
+      RELEASE_WINDOWS = data.release_windows || [];
+      BUSINESS_DATE = data.business_date || new Date().toISOString().slice(0, 10);
+      applySocialLinksFromConfig();
+
+      // ==== MERCADO: inicialización tras cargar catálogo ====
+      renderMktChips();
+      renderMktGrid();
+      loadKitchenStats();
+      setInterval(loadKitchenStats, 30000);
     }
   } catch (e) {
     console.warn('No se pudo cargar config del API, usando fallback local:', e.message);
   }
 }
 
-function applySocialLinksFromConfig() {
+      function applySocialLinksFromConfig() {
   if (!APP_CONFIG) return;
   const map = {
     whatsapp: effectiveWhatsapp() ? `https://api.whatsapp.com/send/?phone=${effectiveWhatsapp()}` : null,
@@ -1707,30 +2037,288 @@ if ('serviceWorker' in navigator) {
 }
 
 // Cursor: manchita de relleno que se desvanece + parallax de mochis flotantes
-// ==== MODAL DE PEDIDO (sheet flotante) ====
-let orderModalState = {
-  step: 1, // 1=producto, 2=datos, 3=pago, 4=confirmación
-  productId: null,
-  quantity: 1,
-  name: '',
-  phone: '',
+// ==== MERCADO UNIFICADO (2026-11-17) ====
+// Une marketplace + carrito + checkout + confirmacion + seguimiento + rectificacion
+// en un solo flujo. La pagina tienda.html y cocina.html se eliminan.
+
+// ==== HELPERS ====
+// escapeHtml y escapeAttr ya existen arriba (linea ~85160). No redefinir.
+function initials(name) {
+  return (name || '?').split(/\s+/).map(s => s[0] || '').join('').slice(0, 2).toUpperCase();
+}
+function comboSlug(name) {
+  return String(name || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+function fmt(n) { return '$' + Number(n || 0).toLocaleString('es-CO'); }
+
+// ==== ESTADO DEL CARRITO (persistencia) ====
+const MKT_CART_KEY = 'mymochis_cart_v1';
+let mktCart = { items: {}, combos: [] };
+
+function loadMktCart() {
+  try {
+    const raw = localStorage.getItem(MKT_CART_KEY);
+    return raw ? JSON.parse(raw) : { items: {}, combos: [] };
+  } catch { return { items: {}, combos: [] }; }
+}
+function saveMktCart() {
+  localStorage.setItem(MKT_CART_KEY, JSON.stringify(mktCart));
+}
+
+function mktPriceOf(kind, id) {
+  if (!catalog) return 0;
+  if (kind === 'flavor') {
+    const f = catalog.flavors.find(x => String(x.id) === String(id));
+    return f ? Number(f.price) || 0 : 0;
+  }
+  if (kind === 'combo') {
+    const c = catalog.combos.find(x => String(x.id) === String(id));
+    return c ? Number(c.price) || 0 : 0;
+  }
+  return 0;
+}
+function mktNameOf(kind, id) {
+  if (!catalog) return '?';
+  if (kind === 'flavor') {
+    const f = catalog.flavors.find(x => String(x.id) === String(id));
+    return f ? f.name : `sabor ${id}`;
+  }
+  if (kind === 'combo') {
+    const c = catalog.combos.find(x => String(x.id) === String(id));
+    return c ? c.name : `combo ${id}`;
+  }
+  return '';
+}
+function mktTotalCents() {
+  let t = 0;
+  for (const [id, qty] of Object.entries(mktCart.items)) t += mktPriceOf('flavor', id) * Number(qty);
+  for (const c of mktCart.combos) t += mktPriceOf('combo', c.id) * Number(c.qty);
+  return t;
+}
+function mktLineCount() {
+  let n = 0;
+  for (const q of Object.values(mktCart.items)) n += Number(q) || 0;
+  for (const c of mktCart.combos) n += Number(c.qty) || 0;
+  return n;
+}
+function mktIsEmpty() {
+  if (Object.keys(mktCart.items).some(k => Number(mktCart.items[k]) > 0)) return false;
+  if (mktCart.combos.some(c => Number(c.qty) > 0)) return false;
+  return true;
+}
+
+function incMktQty(kind, id) {
+  if (kind === 'flavor') mktCart.items[id] = (Number(mktCart.items[id]) || 0) + 1;
+  else {
+    const idx = mktCart.combos.findIndex(x => String(x.id) === String(id));
+    if (idx >= 0) mktCart.combos[idx].qty = Number(mktCart.combos[idx].qty || 0) + 1;
+    else mktCart.combos.push({ id, qty: 1, name: mktNameOf('combo', id), price: mktPriceOf('combo', id) });
+  }
+  saveMktCart(); afterMktCartChange();
+}
+function decMktQty(kind, id) {
+  if (kind === 'flavor') {
+    const cur = Number(mktCart.items[id]) || 0;
+    if (cur <= 1) delete mktCart.items[id]; else mktCart.items[id] = cur - 1;
+  } else {
+    const idx = mktCart.combos.findIndex(x => String(x.id) === String(id));
+    if (idx >= 0) {
+      const cur = Number(mktCart.combos[idx].qty) || 0;
+      if (cur <= 1) mktCart.combos.splice(idx, 1); else mktCart.combos[idx].qty = cur - 1;
+    }
+  }
+  saveMktCart(); afterMktCartChange();
+  }
+
+  function afterMktCartChange() {
+  renderMktCartBar();
+  syncMktQtyDisplays();
+}
+
+function syncMktQtyDisplays() {
+  document.querySelectorAll('[data-mkt-id][data-mkt-kind="flavor"]').forEach(el => {
+    if (el.classList.contains('mkt-qty__val')) el.textContent = String(Number(mktCart.items[el.dataset.mktId]) || 0);
+  });
+  document.querySelectorAll('[data-mkt-id][data-mkt-kind="combo"]').forEach(el => {
+    if (el.classList.contains('mkt-qty__val')) {
+      const row = mktCart.combos.find(x => String(x.id) === String(el.dataset.mktId));
+      el.textContent = String(Number(row?.qty || 0));
+    }
+  });
+}
+
+// ==== MERCADO: renderizado ====
+function renderMktChips() {
+  const cats = (catalog.categories || []).slice();
+  const row = document.getElementById('mkt-chips');
+  row.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'mkt-chip active'; allBtn.type = 'button'; allBtn.textContent = 'Todos';
+  allBtn.dataset.cat = 'all'; row.appendChild(allBtn);
+  for (const c of cats) {
+    const b = document.createElement('button');
+    b.className = 'mkt-chip'; b.type = 'button'; b.textContent = c.name;
+    b.dataset.cat = c.id; row.appendChild(b);
+  }
+  row.addEventListener('click', e => {
+    const t = e.target.closest('.mkt-chip');
+    if (!t) return;
+    document.querySelectorAll('.mkt-chip', row).forEach(b => b.classList.toggle('active', b === t));
+    renderMktGrid();
+  });
+}
+
+function renderMktGrid() {
+  const grid = document.getElementById('mkt-grid');
+  grid.innerHTML = '';
+  const activeCat = (document.querySelector('.mkt-chip.active') || {}).dataset?.cat || 'all';
+
+  const flavors = (catalog.flavors || []).filter(f => activeCat === 'all' || String(f.category_id) === String(activeCat));
+  const combos = (catalog.combos || []).filter(c => activeCat === 'all' || String(c.category_id) === String(activeCat));
+
+  if (!flavors.length && !combos.length) {
+    grid.innerHTML = '<div class="store-empty"><p>No hay productos en esta categoría todavía.</p></div>';
+    return;
+  }
+
+  for (const combo of combos) grid.appendChild(renderMktComboCard(combo));
+  for (const f of flavors) grid.appendChild(renderMktFlavorCard(f));
+}
+
+function renderMktFlavorCard(f) {
+  const card = document.createElement('div');
+  card.className = 'mkt-card';
+  const qty = Number(mktCart.items[f.id]) || 0;
+  card.innerHTML = `
+    <div class="mkt-card__photo">
+      ${f.image_url ? `<img src="${escapeAttr(f.image_url)}" alt="${escapeAttr(f.name)}">` : `<div class="mkt-card__fallback">${escapeHtml(initials(f.name))}</div>`}
+    </div>
+    <div class="mkt-card__body">
+      <h3 class="mkt-card__name">${escapeHtml(f.name)}</h3>
+      <div class="mkt-card__desc">${escapeHtml(f.description || '')}</div>
+      <div class="mkt-card__price">${fmt(f.price)}</div>
+      <div class="mkt-qty">
+        <button data-mkt-act="dec" data-mkt-id="${f.id}" data-mkt-kind="flavor" type="button" aria-label="Quitar uno">−</button>
+        <span class="mkt-qty__val" data-mkt-id="${f.id}" data-mkt-kind="flavor">${Number(mktCart.items[f.id]) || 0}</span>
+        <button data-mkt-act="inc" data-mkt-id="${f.id}" data-mkt-kind="flavor" type="button" aria-label="Agregar uno">+</button>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function renderMktComboCard(c) {
+  const card = document.createElement('div');
+  card.className = 'mkt-card';
+  const qty = Number((mktCart.combos.find(x => String(x.id) === String(c.id)) || {}).qty) || 0;
+  const cfg = COMBOS_CONFIG[comboSlug(c.name)] || {};
+  const photo = (c.image_url && String(c.image_url).trim()) || cfg.photo || '';
+  const ribbon = cfg.ribbon || 'Combo';
+  card.innerHTML = `
+    ${ribbon ? `<div class="mkt-card__ribbon">${escapeHtml(ribbon)}</div>` : ''}
+    <div class="mkt-card__photo">
+      ${photo ? `<img src="${escapeAttr(photo)}" alt="${escapeAttr(c.name)}">` : `<div class="mkt-card__fallback" style="background:var(--mochi-cyan);color:var(--mochi-cyan-d)">${escapeHtml(initials(c.name))}</div>`}
+    </div>
+    <div class="mkt-card__body">
+      <h3 class="mkt-card__name">${escapeHtml(c.name)}</h3>
+      <div class="mkt-card__desc">${escapeHtml(c.description || '')}</div>
+      <div class="mkt-card__price">${fmt(c.price)}</div>
+      <div class="mkt-qty">
+        <button data-mkt-act="dec" data-mkt-id="${c.id}" data-mkt-kind="combo" type="button" aria-label="Quitar uno">−</button>
+        <span class="mkt-qty__val" data-mkt-id="${c.id}" data-mkt-kind="combo">${qty}</span>
+        <button data-mkt-act="inc" data-mkt-id="${c.id}" data-mkt-kind="combo" type="button" aria-label="Agregar uno">+</button>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function renderMktCartBar() {
+  const bar = document.getElementById('mkt-cart-bar');
+  const count = mktLineCount();
+  if (mktIsEmpty()) { bar.classList.remove('visible'); return; }
+  bar.classList.add('visible');
+  document.getElementById('mkt-cart-count').textContent = `${count} ${count === 1 ? 'sabor' : 'sabores'}`;
+  document.getElementById('mkt-cart-total').textContent = fmt(mktTotalCents());
+}
+
+// ==== CARRITO: delegación de clicks ====
+document.body.addEventListener('click', e => {
+  const btn = e.target.closest('[data-mkt-act]');
+  if (!btn) return;
+  const act = btn.dataset.mktAct;
+  const id = btn.dataset.mktId;
+  const kind = btn.dataset.mktKind;
+  if (act === 'inc') incMktQty(kind, id);
+  else if (act === 'dec') decMktQty(kind, id);
+});
+
+// ==== COCINA DE HOY: stats en vivo (desde /api/public, sin auth) ====
+// Las cuatro stats se derivan de la ventana de hoy en release_windows:
+// - cocinados hoy = unidades disponibles de la ventana de hoy (la producción del día)
+// - ya apartados = unidades reservadas (pedidos sin pagar)
+// - disponibles = unidades restantes (available - sold - reserved)
+// - cierra en = cutoff_at de la ventana
+async function loadKitchenStats() {
+  if (!catalog) return;
+  const todayISO = BUSINESS_DATE || new Date().toISOString().slice(0, 10);
+  const windows = Array.isArray(catalog.release_windows) ? catalog.release_windows : [];
+  const todayWindow = windows.find(w => String(w.release_date) === todayISO);
+  const items = (todayWindow && Array.isArray(todayWindow.items)) ? todayWindow.items : [];
+
+  let cooked = 0, reserved = 0, left = 0, cutoff = '--:--';
+  if (items.length) {
+    for (const it of items) {
+      const avail = Number(it.units_available) || 0;
+      const sold = Number(it.units_sold) || 0;
+      const resv = Number(it.units_reserved) || 0;
+      cooked += avail;                // producción del día = capacidad planificada
+      reserved += resv;               // apartados por pedidos sin pagar
+      left += Math.max(0, avail - sold - resv); // disponibles reales
+    }
+    if (todayWindow && todayWindow.cutoff_at) {
+      cutoff = new Date(todayWindow.cutoff_at).toLocaleTimeString('es-CO', {
+        hour: '2-digit', minute: '2-digit', hour12: true
+      });
+    }
+  }
+  document.getElementById('kstat-cooked').textContent = cooked || '—';
+  document.getElementById('kstat-reserved').textContent = reserved || '—';
+  document.getElementById('kstat-left').textContent = left || '—';
+  document.getElementById('kstat-cutoff').textContent = cutoff;
+}
+
+// ==== CHECKOUT UNIFICADO (carrito + datos + pago + confirmación) ====
+const MKT_MODAL_STEPS = { PICK: 1, DATA: 2, PAY: 3, DONE: 4 };
+const mktOrderState = {
+  step: 1,
+  name: '', phone: '', address: '', neighborhood: '', notes: '',
   deliveryType: 'pickup',
-  address: '',
-  neighborhood: '',
-  notes: '',
   pickupDay: '',
-  paymentMethod: 'cash',
-  deliveryFee: 0
+  paymentMethod: null,
+  quote: null,
+  submitting: false,
+  error: '',
+  order: null,
+  payment: null,
 };
 
 function openOrderModal(productId = null) {
   if (productId) {
-    orderModalState.productId = productId;
-    orderModalState.step = 2;
+    // Añade el producto al carrito y abre en paso 2 (datos)
+    const fid = String(productId);
+    const f = FLAVORS.find(x => String(x.id) === fid);
+    if (f) {
+      mktCart.items[fid] = (Number(mktCart.items[fid]) || 0) + 1;
+      saveMktCart();
+    }
+    mktOrderState.step = 2;
   } else {
-    orderModalState.step = 1;
+    mktOrderState.step = 1;
   }
-  renderOrderModal();
+  renderMktOrderModal();
   document.getElementById('order-modal').hidden = false;
   document.body.style.overflow = 'hidden';
 }
@@ -1738,381 +2326,561 @@ function openOrderModal(productId = null) {
 function closeOrderModal() {
   document.getElementById('order-modal').hidden = true;
   document.body.style.overflow = '';
-  orderModalState = {
-    step: 1, productId: null, quantity: 1, name: '', phone: '',
-    deliveryType: 'pickup', address: '', neighborhood: '', notes: '',
-    pickupDay: '', paymentMethod: 'cash', deliveryFee: 0, payment: null
-  };
+  // Limpia estado para la próxima apertura
+  mktOrderState.step = 1;
+  mktOrderState.name = '';
+  mktOrderState.phone = '';
+  mktOrderState.address = '';
+  mktOrderState.neighborhood = '';
+  mktOrderState.notes = '';
+  mktOrderState.deliveryType = 'pickup';
+  mktOrderState.pickupDay = '';
+  mktOrderState.paymentMethod = null;
+  mktOrderState.quote = null;
+  mktOrderState.submitting = false;
+  mktOrderState.error = '';
+  mktOrderState.order = null;
+  mktOrderState.payment = null;
 }
 
-function goToOrderStep(step) {
-  if (step === 3) captureOrderForm();
-  orderModalState.step = step;
-  renderOrderModal();
+function goToMktStep(step) {
+  if (step === 3) captureMktOrderForm();
+  mktOrderState.step = step;
+  renderMktOrderModal();
 }
 
-function selectProductForOrder(productId) {
-  orderModalState.productId = productId;
-  goToOrderStep(2);
+function captureMktOrderForm() {
+  mktOrderState.name = document.getElementById('order-name')?.value || mktOrderState.name;
+  mktOrderState.phone = document.getElementById('order-phone')?.value || mktOrderState.phone;
+  mktOrderState.address = document.getElementById('order-address')?.value || mktOrderState.address;
+  mktOrderState.neighborhood = document.getElementById('order-neighborhood')?.value || mktOrderState.neighborhood;
+  mktOrderState.notes = document.getElementById('order-notes')?.value || mktOrderState.notes;
+  mktOrderState.pickupDay = document.getElementById('order-pickup-day')?.value || mktOrderState.pickupDay;
 }
 
-function selectPayMethod(method) {
-  orderModalState.paymentMethod = method;
-  document.querySelectorAll('[data-pay-method]').forEach(btn => {
-    btn.classList.toggle('selected', btn.dataset.payMethod === method);
-  });
-}
-
-// El modal vive en la landing pero el pedido lo crea el back-end con el
-// mismo contrato que la tienda: items como mapa {sabor: cantidad}, combos
-// como [{id, qty}], delivery_mode scheduled|immediate y dia de recogida.
-function orderableDays() {
-  const today = BUSINESS_DATE || new Date().toISOString().slice(0, 10);
-  const all = Array.isArray(RELEASE_WINDOWS) ? RELEASE_WINDOWS : [];
-  const conFlag = all.some(w => typeof w.orderable === 'boolean');
-  const usable = all.filter(w => conFlag
-    ? w.orderable === true
-    : (w.status === 'open' && String(w.release_date) >= today));
-  return [...new Set(usable.map(w => String(w.release_date)))].sort();
+function mktOrderableDays() {
+  if (!RELEASE_WINDOWS || !RELEASE_WINDOWS.length) return [];
+  const todayISO = BUSINESS_DATE || new Date().toISOString().slice(0, 10);
+  const conFlag = RELEASE_WINDOWS.some(w => typeof w.orderable === 'boolean');
+  return [...new Set(RELEASE_WINDOWS
+    .filter(w => conFlag
+      ? w.orderable === true
+      : (w.status === 'open' && String(w.release_date) >= todayISO))
+    .map(w => String(w.release_date))
+  )].sort();
 }
 
 function formatDayLabel(iso) {
   const d = new Date(iso + 'T12:00:00');
-  const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-  const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   return `${dias[d.getDay()]} ${d.getDate()} ${meses[d.getMonth()]}`;
 }
 
-// El paso 2 se vuelve a renderizar al cambiar el tipo de entrega: sin guardar
-// lo que el cliente ya escribio, sus campos se vaciaban.
-function captureOrderForm() {
-  const read = (id, prev) => {
-    const el = document.getElementById(id);
-    return el ? el.value : prev;
-  };
-  orderModalState.name = read('order-name', orderModalState.name);
-  orderModalState.phone = read('order-phone', orderModalState.phone);
-  orderModalState.address = read('order-address', orderModalState.address);
-  orderModalState.neighborhood = read('order-neighborhood', orderModalState.neighborhood);
-  orderModalState.notes = read('order-notes', orderModalState.notes);
-  const day = read('order-pickup-day', orderModalState.pickupDay);
-  if (day) orderModalState.pickupDay = day;
+function fmtCOP(n) { return '$' + Number(n || 0).toLocaleString('es-CO'); }
+
+function mktOrderSubtotalCents() {
+  let t = 0;
+  for (const [id, qty] of Object.entries(mktCart.items)) {
+    const f = FLAVORS.find(x => String(x.id) === String(id));
+    if (f) t += Number(f.price || 0) * Number(qty);
+  }
+  for (const c of mktCart.combos) {
+    const combo = COMBOS.find(x => String(x.id) === String(c.id));
+    if (combo) t += Number(combo.price || 0) * Number(c.qty || 0);
+  }
+  return t;
 }
 
-function renderOrderModal() {
+function mktOrderTotalCents() {
+  return mktOrderSubtotalCents() + (mktOrderState.quote?.fee_cents || 0);
+}
+
+function renderMktOrderModal() {
   const modal = document.getElementById('order-modal');
   if (!modal) return;
   const panel = modal.querySelector('.order-modal__panel');
   if (!panel) return;
 
   let html = '';
-  
-  if (orderModalState.step === 1) {
+  const step = mktOrderState.step;
+
+  if (step === MKT_MODAL_STEPS.PICK) {
+    // Paso 1: Elegir productos (selector + resumen del carrito)
+    const hasItems = !mktIsEmpty();
+    const lines = [];
+    for (const [id, qty] of Object.entries(mktCart.items)) {
+      const f = FLAVORS.find(x => String(x.id) === String(id));
+      if (f) lines.push({ id, name: f.name, price: Number(f.price), qty, kind: 'flavor' });
+    }
+    for (const c of mktCart.combos) {
+      lines.push({ id: c.id, name: c.name, price: Number(c.price || 0), qty: Number(c.qty), kind: 'combo' });
+    }
+
     html = `
-      <h2 class="serif" style="margin-bottom: 1rem;">¿Qué te antoja?</h2>
-      <div class="product-selector" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:0.75rem;">
-        ${FLAVORS.filter(f => f.available !== 0).map(f => `
-          <button class="product-selector__option glass" data-product-pick="${escapeAttr(f.id)}" style="padding:0.75rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; transition:transform var(--dur-fast), box-shadow var(--dur-fast); border:2px solid transparent;">
-            <img src="${escapeAttr(f.image_url || (MOCHIS_CONFIG[f.id] && MOCHIS_CONFIG[f.id].photo) || 'img/instagram/mochi-08.jpg')}" alt="${escapeAttr(f.name)}" class="product-selector__img" style="aspect-ratio:1/1; border-radius:var(--r-md); object-fit:cover; margin-bottom:0.5rem;">
-            <div class="product-selector__name" style="font-family:var(--font-display); font-size:0.875rem; font-weight:700;">${escapeHtml(f.name)}</div>
-            <div class="product-selector__price" style="font-size:0.875rem; font-weight:600; color:var(--ink);">$${f.price.toLocaleString('es-CO')}</div>
-          </button>
-        `).join('')}
-        ${COMBOS.filter(c => c.available !== 0).map(c => `
-          <button class="product-selector__option glass" data-product-pick="${escapeAttr(c.id)}" style="padding:0.75rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; transition:transform var(--dur-fast), box-shadow var(--dur-fast); border:2px solid transparent;">
-            <div class="product-selector__img" style="aspect-ratio:1/1; border-radius:var(--r-md); background:linear-gradient(135deg,var(--mochi-cyan),var(--mochi-crema)); display:flex; align-items:center; justify-content:center; margin-bottom:0.5rem;">
-              <svg width="48" height="48" viewBox="0 0 120 100" fill="none"><ellipse cx="60" cy="58" rx="46" ry="36" fill="#FFF8E7"/><ellipse cx="60" cy="66" rx="39" ry="27" fill="#F9D85E" opacity="0.3"/><circle cx="47" cy="54" r="4.6" fill="#2D2D2D"/><circle cx="74" cy="54" r="4.6" fill="#2D2D2D"/><path d="M51 64 q9 7 18 0" stroke="#2D2D2D" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="63" rx="6" ry="4" fill="#E94560" opacity="0.45"/><ellipse cx="83" cy="63" rx="6" ry="4" fill="#E94560" opacity="0.45"/></svg>
+      <header class="mkt-ord-head" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <h2 class="serif" style="margin:0;">${hasItems ? 'Tu pedido' : '¿Qué te antoja?'}</h2>
+        <button class="btn btn-ghost" data-close-order style="font-size:0.875rem;">Seguir viendo</button>
+      </header>
+      ${hasItems ? `
+        <section class="mkt-ord-cart" style="margin-bottom:1rem; border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden;">
+          ${lines.map(l => `
+            <div class="mkt-ord-line" style="display:flex; align-items:center; gap:0.75rem; padding:0.75rem; border-bottom:1px solid var(--line);">
+              <span style="flex:1; font-weight:600;">${escapeHtml(l.name)}</span>
+              <div class="mkt-qty" style="display:flex; align-items:center; gap:0.5rem;">
+                <button data-mkt-act="dec" data-mkt-id="${escapeAttr(l.id)}" data-mkt-kind="${escapeAttr(l.kind)}" type="button" aria-label="Quitar">−</button>
+                <span class="mkt-qty__val" style="min-width:1.5rem; text-align:center;">${l.qty}</span>
+                <button data-mkt-act="inc" data-mkt-id="${escapeAttr(l.id)}" data-mkt-kind="${escapeAttr(l.kind)}" type="button" aria-label="Agregar">+</button>
+              </div>
+              <span style="font-weight:700; min-width:5rem; text-align:right;">${fmtCOP(l.price * l.qty)}</span>
             </div>
-            <div class="product-selector__name" style="font-family:var(--font-display); font-size:0.875rem; font-weight:700;">${escapeHtml(c.name)}</div>
-            <div class="product-selector__price" style="font-size:0.875rem; font-weight:600; color:var(--ink);">$${c.price.toLocaleString('es-CO')}</div>
-          </button>
-        `).join('')}
-      </div>
-      <button class="btn btn-ghost" data-close-order style="margin-top:1rem; width:100%;">Seguir viendo</button>
+          `).join('')}
+        </section>
+      ` : ''}
+      <section class="mkt-ord-picker" style="margin-bottom:1rem;">
+        <h3 class="serif" style="margin:0 0 0.75rem;">${hasItems ? 'Agregar más' : 'Elige tus mochi'}</h3>
+        <div class="product-selector" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:0.75rem;">
+          ${FLAVORS.filter(f => f.available !== 0).map(f => `
+            <button class="product-selector__option glass" data-product-pick="${escapeAttr(f.id)}" style="padding:0.75rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; transition:transform var(--dur-fast), box-shadow var(--dur-fast); border:2px solid transparent;">
+              <img src="${escapeAttr(f.image_url || (MOCHIS_CONFIG[f.id] && MOCHIS_CONFIG[f.id].photo) || 'img/instagram/mochi-08.jpg')}" alt="${escapeAttr(f.name)}" class="product-selector__img" style="aspect-ratio:1/1; border-radius:var(--r-md); object-fit:cover; margin-bottom:0.5rem;">
+              <div class="product-selector__name" style="font-family:var(--font-display); font-size:0.875rem; font-weight:700;">${escapeHtml(f.name)}</div>
+              <div class="product-selector__price" style="font-size:0.875rem; font-weight:600; color:var(--ink);">${fmtCOP(Number(f.price || 0))}</div>
+            </button>
+          `).join('')}
+          ${COMBOS.filter(c => c.available !== 0).map(c => {
+            const cfg = COMBOS_CONFIG[comboSlug(c.name)] || {};
+            const photo = (c.image_url && String(c.image_url).trim()) || cfg.photo || '';
+            return `
+            <button class="product-selector__option glass" data-product-pick="${escapeAttr(c.id)}" style="padding:0.75rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; transition:transform var(--dur-fast), box-shadow var(--dur-fast); border:2px solid transparent;">
+              <div class="product-selector__img" style="aspect-ratio:1/1; border-radius:var(--r-md); background:linear-gradient(135deg,var(--mochi-cyan),var(--mochi-crema)); display:flex; align-items:center; justify-content:center; margin-bottom:0.5rem;">
+                ${photo ? `<img src="${escapeAttr(photo)}" alt="${escapeHtml(c.name)}">` : `<svg width="48" height="48" viewBox="0 0 120 100" fill="none"><ellipse cx="60" cy="58" rx="46" ry="36" fill="#FFF8E7"/><ellipse cx="60" cy="66" rx="39" ry="27" fill="#F9D85E" opacity="0.3"/><circle cx="47" cy="54" r="4.6" fill="#2D2D2D"/><circle cx="74" cy="54" r="4.6" fill="#2D2D2D"/><path d="M51 64 q9 7 18 0" stroke="#2D2D2D" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="63" rx="6" ry="4" fill="#E94560" opacity="0.45"/><ellipse cx="83" cy="63" rx="6" ry="4" fill="#E94560" opacity="0.45"/></svg>`}
+              </div>
+              <div class="product-selector__name" style="font-family:var(--font-display); font-size:0.875rem; font-weight:700;">${escapeHtml(c.name)}</div>
+              <div class="product-selector__price" style="font-size:0.875rem; font-weight:600; color:var(--ink);">${fmtCOP(Number(c.price || 0))}</div>
+            </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+      ${hasItems ? `
+        <button class="btn btn-primary" data-order-step="2" style="width:100%; margin-top:0.5rem;">Continuar con ${lines.length} ${lines.length===1?'sabor':'sabores'}</button>
+      ` : ''}
     `;
-  } else if (orderModalState.step === 2) {
-    const product = FLAVORS.find(f => f.id === orderModalState.productId) || COMBOS.find(c => c.id === orderModalState.productId);
-    const subtotal = product ? product.price * orderModalState.quantity : 0;
-    const total = subtotal + orderModalState.deliveryFee;
-    
+
+  } else if (step === MKT_MODAL_STEPS.DATA) {
+    // Paso 2: Datos del cliente + día + domicilio
+    const subtotal = mktOrderSubtotalCents();
+    const total = mktOrderTotalCents();
+    const lines = [];
+    for (const [id, qty] of Object.entries(mktCart.items)) {
+      const f = FLAVORS.find(x => String(x.id) === String(id));
+      if (f) lines.push({ id, name: f.name, price: Number(f.price), qty, kind: 'flavor' });
+    }
+    for (const c of mktCart.combos) {
+      lines.push({ id: c.id, name: c.name, price: Number(c.price || 0), qty: Number(c.qty), kind: 'combo' });
+    }
+
+    const days = mktOrderableDays();
+    const dayOpts = days.map(iso => `<option value="${escapeAttr(iso)}" ${mktOrderState.pickupDay === iso ? 'selected' : ''}>${escapeHtml(formatDayLabel(iso))}</option>`).join('') || '<option value="">— No hay días disponibles —</option>';
+
+    const DELIVERY_CFG = catalog?.delivery_config || {};
+    const deliveryEnabled = Boolean(DELIVERY_CFG && DELIVERY_CFG.delivery_immediate_enabled);
+    const fee = Number(DELIVERY_CFG?.delivery_immediate_fee_cents) || 0;
+    const isDelivery = mktOrderState.deliveryType === 'delivery';
+
     html = `
-      <h3 class="serif" style="margin-bottom: 0.5rem;">${escapeHtml(product?.name || 'Tu pedido')}</h3>
-      <p style="color:var(--ink-soft); margin-bottom: 1.5rem; font-size: 0.9rem;">${orderModalState.quantity} unidad${orderModalState.quantity > 1 ? 'es' : ''} · $${subtotal.toLocaleString('es-CO')}${orderModalState.deliveryFee ? ` + $${orderModalState.deliveryFee.toLocaleString('es-CO')} envío` : ''} = <strong>$${total.toLocaleString('es-CO')}</strong></p>
-      
+      <header class="mkt-ord-head" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <h2 class="serif" style="margin:0;">Tus datos</h2>
+        <button class="btn btn-ghost" data-order-step="1" style="font-size:0.875rem;">← Agregar más</button>
+      </header>
+      <section style="margin-bottom:1rem; padding:0.75rem; background:var(--bg-alt); border-radius:var(--r-lg);">
+        ${lines.map(l => `<div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;"><span>${escapeHtml(l.name)}</span><span style="font-weight:700;">${l.qty} × ${fmtCOP(l.price)}</span></div>`).join('')}
+        <div style="display:flex; justify-content:space-between; margin-top:0.5rem; font-weight:700; padding-top:0.5rem; border-top:1px dashed var(--line);">
+          <span>Subtotal</span><span>${fmtCOP(subtotal)}</span>
+        </div>
+        ${mktOrderState.quote ? `
+          <div style="display:flex; justify-content:space-between; margin-top:0.35rem; color:var(--ok); font-weight:600;">
+            <span>Domicilio</span><span>+ ${fmtCOP(mktOrderState.quote.fee_cents || 0)} (${mktOrderState.quote.distance_km} km, ~${mktOrderState.quote.eta_minutes} min)</span>
+          </div>
+        ` : ''}
+        <div style="display:flex; justify-content:space-between; margin-top:0.5rem; font-weight:800; font-size:1.1rem; font-family:var(--font-display); color:var(--mochi-fresa-d);">
+          <span>Total</span><span>${fmtCOP(mktOrderTotalCents())}</span>
+        </div>
+      </section>
+
       <form onsubmit="return false;">
         <div class="form-group" style="margin-bottom:1rem;">
           <label style="display:block; margin-bottom:0.35rem; font-weight:600;">Nombre</label>
-          <input type="text" id="order-name" value="${escapeAttr(orderModalState.name)}" placeholder="Tu nombre" required style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
+          <input type="text" id="order-name" value="${escapeAttr(mktOrderState.name)}" placeholder="Tu nombre" required style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
         </div>
         <div class="form-group" style="margin-bottom:1rem;">
           <label style="display:block; margin-bottom:0.35rem; font-weight:600;">WhatsApp / Teléfono</label>
-          <input type="tel" id="order-phone" value="${escapeAttr(orderModalState.phone)}" placeholder="+57 3XX XXX XXXX" required style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
+          <input type="tel" id="order-phone" value="${escapeAttr(mktOrderState.phone)}" placeholder="+57 3XX XXX XXXX" required style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
         </div>
-        
+
         <fieldset class="form-group" style="margin-bottom:1rem; border:none; padding:0;">
           <legend style="display:block; margin-bottom:0.5rem; font-weight:600;">Tipo de entrega</legend>
           <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; cursor:pointer;">
-            <input type="radio" name="deliveryType" value="pickup" ${orderModalState.deliveryType === 'pickup' ? 'checked' : ''} onchange="orderModalState.deliveryType=this.value; updateDeliveryFee();" style="width:18px; height:18px; accent-color:var(--mochi-fresa-d);">
+            <input type="radio" name="deliveryType" value="pickup" ${mktOrderState.deliveryType === 'pickup' ? 'checked' : ''} onchange="mktOrderState.deliveryType=this.value; updateDeliveryQuote();" style="width:18px; height:18px; accent-color:var(--mochi-fresa-d);">
             <span>🏠 Recoger en cocina (gratis)</span>
           </label>
-          <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
-            <input type="radio" name="deliveryType" value="delivery" ${orderModalState.deliveryType === 'delivery' ? 'checked' : ''} onchange="orderModalState.deliveryType=this.value; updateDeliveryFee();" style="width:18px; height:18px; accent-color:var(--mochi-fresa-d);">
-            <span>🚚 Domicilio (+$${orderModalState.deliveryFee.toLocaleString('es-CO')})</span>
+          <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; ${!deliveryEnabled ? 'opacity:0.5; pointer-events:none;' : ''}">
+            <input type="radio" name="deliveryType" value="delivery" ${mktOrderState.deliveryType === 'delivery' ? 'checked' : ''} onchange="mktOrderState.deliveryType=this.value; updateDeliveryQuote();" style="width:18px; height:18px; accent-color:var(--mochi-fresa-d);" ${!deliveryEnabled ? 'disabled' : ''}>
+            <span>🚚 Domicilio${deliveryEnabled ? ` (+${fmtCOP(fee)})` : ' (no disponible)'}</span>
           </label>
         </fieldset>
 
-        <div class="form-group" id="order-day-block" style="margin-bottom:1rem; ${orderModalState.deliveryType === 'delivery' ? 'display:none;' : ''}">
+        <div class="form-group" id="order-day-block" style="margin-bottom:1rem; ${mktOrderState.deliveryType === 'delivery' ? 'display:none;' : ''}">
           <label style="display:block; margin-bottom:0.35rem; font-weight:600;" for="order-pickup-day">Día de recogida</label>
           <select id="order-pickup-day" required style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
-            ${orderableDays().map(iso => `<option value="${escapeAttr(iso)}" ${orderModalState.pickupDay === iso ? 'selected' : ''}>${escapeHtml(formatDayLabel(iso))}</option>`).join('') || '<option value="">No hay días disponibles</option>'}
+            ${dayOpts}
           </select>
         </div>
 
-        <div id="delivery-fields" style="${orderModalState.deliveryType === 'delivery' ? '' : 'display:none;'}">
+        <div id="delivery-fields" style="${!isDelivery ? 'display:none;' : ''}">
           <div class="form-group" style="margin-bottom:1rem;">
             <label style="display:block; margin-bottom:0.35rem; font-weight:600;">Dirección</label>
-            <input type="text" id="order-address" value="${escapeAttr(orderModalState.address)}" placeholder="Calle, número, apartamento" required style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
+            <input type="text" id="order-address" value="${escapeAttr(mktOrderState.address)}" placeholder="Calle, número, apartamento" ${isDelivery ? 'required' : ''} style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
           </div>
           <div class="form-group" style="margin-bottom:1rem;">
             <label style="display:block; margin-bottom:0.35rem; font-weight:600;">Barrio / Referencia</label>
-            <input type="text" id="order-neighborhood" value="${escapeAttr(orderModalState.neighborhood)}" placeholder="Barrio, punto de referencia" style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
+            <input type="text" id="order-neighborhood" value="${escapeAttr(mktOrderState.neighborhood)}" placeholder="Barrio, punto de referencia" style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem;">
           </div>
+          <button type="button" class="btn btn-primary" data-quote-delivery style="width:100%; margin-top:0.5rem;">Cotizar domicilio</button>
         </div>
-        
+
         <div class="form-group" style="margin-bottom:1rem;">
           <label style="display:block; margin-bottom:0.35rem; font-weight:600;">Notas (opcional)</label>
-          <textarea id="order-notes" rows="3" placeholder="Instrucciones especiales, alergias, etc." style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem; resize:vertical;">${escapeHtml(orderModalState.notes)}</textarea>
+          <textarea id="order-notes" rows="3" placeholder="Instrucciones especiales, alergias, etc." style="width:100%; padding:0.75rem; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font-family:inherit; font-size:1rem; resize:vertical;">${escapeHtml(mktOrderState.notes)}</textarea>
         </div>
-        
+
         <button type="button" class="btn btn-primary" data-order-step="3" style="width:100%; margin-top:0.5rem;">Continuar al pago →</button>
       </form>
     `;
-  } else if (orderModalState.step === 3) {
-    const product = FLAVORS.find(f => f.id === orderModalState.productId) || COMBOS.find(c => c.id === orderModalState.productId);
-    const subtotal = product ? product.price * orderModalState.quantity : 0;
-    const total = subtotal + orderModalState.deliveryFee;
-    
+
+  } else if (step === MKT_MODAL_STEPS.PAY) {
+    // Paso 3: Pago
+    const total = mktOrderTotalCents();
+    const methods = PAYMENT_METHODS.filter(m => m.active !== 0);
+
     html = `
-      <h3 class="serif" style="margin-bottom: 0.5rem;">Total a pagar</h3>
-      <div style="font-size:2rem; font-weight:700; color:var(--ink); margin-bottom:1.5rem; font-family:var(--font-display);">$${total.toLocaleString('es-CO')} COP</div>
-      
+      <header class="mkt-ord-head" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <h2 class="serif" style="margin:0;">Total a pagar</h2>
+        <button class="btn btn-ghost" data-order-step="2" style="font-size:0.875rem;">← Volver</button>
+      </header>
+      <div style="font-size:2rem; font-weight:700; color:var(--ink); margin-bottom:1.5rem; font-family:var(--font-display); text-align:center;">${fmtCOP(total)} COP</div>
+
       <div class="form-group" style="margin-bottom:1rem;">
         <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Método de pago</label>
-        <div style="display:grid; gap:0.5rem; grid-template-columns:1fr 1fr;">
-          ${PAYMENT_METHODS.map(m => `
-            <button type="button" class="glass" data-pay-method="${escapeAttr(m.id)}" style="padding:1rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; border:2px solid ${orderModalState.paymentMethod === m.id ? 'var(--mochi-fresa-d)' : 'transparent'}; transition:all 0.2s; ${orderModalState.paymentMethod === m.id ? 'background:color-mix(in srgb, var(--mochi-fresa) 15%, transparent);' : ''}">
-              <div style="font-size:1.5rem; margin-bottom:0.25rem;">${m.icon || '💳'}</div>
-              <div style="font-weight:600;">${escapeHtml(m.label || m.name || m.code || 'Pago')}</div>
+        <div style="display:grid; gap:0.5rem; grid-template-columns:repeat(auto-fit,minmax(120px,1fr));">
+          ${methods.map(m => `
+            <button type="button" class="glass" data-pay-method="${escapeAttr(m.id)}" style="padding:1rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; border:2px solid ${mktOrderState.paymentMethod === String(m.id) ? 'var(--mochi-fresa-d)' : 'transparent'}; transition:all 0.2s; ${mktOrderState.paymentMethod === String(m.id) ? 'background:color-mix(in srgb, var(--mochi-fresa) 15%, transparent);' : ''}">
+              <div style="font-size:1.5rem; margin-bottom:0.25rem;">${m.icon || (m.code === 'wompi' ? '💳' : m.code === 'nequi' ? '💚' : m.code === 'daviplata' ? '💜' : m.code === 'bancolombia' ? '🏦' : m.code === 'mercadopago' ? '🛒' : '💵')}</div>
+              <div style="font-weight:600;">${escapeHtml(m.label || m.code)}</div>
             </button>
           `).join('')}
-          ${PAYMENT_METHODS.length === 0 ? `
-            <button type="button" class="glass" data-pay-method="cash" style="padding:1rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; border:2px solid var(--mochi-fresa-d); background:color-mix(in srgb, var(--mochi-fresa) 15%, transparent); grid-column:span 2;">
-              <div style="font-size:1.5rem; margin-bottom:0.25rem;">💵</div>
-              <div style="font-weight:600;">Efectivo en entrega</div>
-            </button>
-            <button type="button" class="glass" data-pay-method="transfer" style="padding:1rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; border:2px solid transparent;">
-              <div style="font-size:1.5rem; margin-bottom:0.25rem;">🏦</div>
-              <div style="font-weight:600;">Transferencia (Nequi/Daviplata)</div>
-            </button>
-          ` : ''}
+          <button type="button" class="glass" data-pay-method="cash" style="padding:1rem; border-radius:var(--r-lg); cursor:pointer; text-align:center; border:2px solid ${mktOrderState.paymentMethod === 'cash' ? 'var(--mochi-fresa-d)' : 'transparent'}; transition:all 0.2s; ${mktOrderState.paymentMethod === 'cash' ? 'background:color-mix(in srgb, var(--mochi-fresa) 15%, transparent);' : ''}; grid-column:span 2;">
+            <div style="font-size:1.5rem; margin-bottom:0.25rem;">💵</div>
+            <div style="font-weight:600;">Efectivo al recibir</div>
+          </button>
         </div>
       </div>
-      
+
       <button type="button" class="btn btn-primary" data-submit-order style="width:100%; margin-top:0.5rem;">Confirmar pedido</button>
     `;
-  } else if (orderModalState.step === 4) {
-    // El intent de pago lo crea el servidor al crear el pedido (2026-11-04):
-    // si el metodo tiene pasarela, el pedido vuelve con el link de pago. Sin
-    // pasarela (o caida) el pedido sigue manual y el operador lo confirma.
-    const pay = orderModalState.payment;
+
+  } else if (step === MKT_MODAL_STEPS.DONE) {
+    // Paso 4: Confirmación
+    const order = mktOrderState.order || {};
+    const pay = mktOrderState.payment || {};
+    const phone = mktOrderState.phone;
+    const last4 = phone ? phone.replace(/\D/g, '').slice(-4) : 'XXXX';
+    const trackUrl = `/seguimiento.html?id=${encodeURIComponent(order.id || '')}&phone=${last4}`;
     const payLink = pay?.whatsapp?.deep_link
-      ? `<a class="btn btn-primary" href="${escapeHtml(pay.whatsapp.deep_link)}" target="_blank" rel="noopener" style="display:inline-block; margin-bottom:1rem;">Pagar ahora →</a>`
+      ? `<a class="btn btn-primary" href="${escapeAttr(pay.whatsapp.deep_link)}" target="_blank" rel="noopener" style="display:inline-block; margin-bottom:1rem;">Pagar ahora →</a>`
       : '';
     const payHint = pay?.instructions
       ? `<p style="color:var(--ink-soft); font-size:0.85rem; margin-bottom:1.5rem;">${escapeHtml(pay.instructions)}</p>`
       : '';
+
     html = `
+      <header class="mkt-ord-head" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <h2 class="serif" style="margin:0;">¡Pedido confirmado!</h2>
+        <button class="btn btn-ghost" data-close-order style="font-size:0.875rem;">Cerrar</button>
+      </header>
       <div style="text-align:center; padding:2rem 1rem;">
         <div style="font-size:4rem; margin-bottom:1rem;">✅</div>
         <h3 class="serif" style="margin-bottom:1rem;">¡Pedido confirmado!</h3>
-        <p style="color:var(--ink-soft); margin-bottom:1.5rem;">Te llegará confirmación por WhatsApp al <strong>${escapeHtml(orderModalState.phone)}</strong></p>
-        <p style="color:var(--ink-soft); font-size:0.9rem; margin-bottom:2rem;">Tu pedido quedó registrado en nuestro sistema. Te avisaremos cuando esté listo para recoger/entregar.</p>
+        <p style="color:var(--ink-soft); margin-bottom:1.5rem;">Tu pedido <strong>${escapeHtml(order.id || '')}</strong> quedó registrado. Te confirmaremos por WhatsApp al <strong>${escapeHtml(phone)}</strong>.</p>
+        <p style="color:var(--ink-soft); font-size:0.9rem; margin-bottom:1.5rem;"><a href="${escapeAttr(trackUrl)}" target="_blank" rel="noopener" style="color:var(--mochi-fresa-d); text-decoration:underline;">Seguir mi pedido →</a></p>
         ${payLink}${payHint}
         <button class="btn btn-primary" data-close-order style="width:100%; max-width:300px;">Cerrar</button>
       </div>
     `;
   }
-  
+
   panel.innerHTML = html;
 }
 
-function updateDeliveryFee() {
-  captureOrderForm();
-  const deliveryType = orderModalState.deliveryType;
+// Helpers del modal
+function updateDeliveryQuote() {
+  captureMktOrderForm();
+  const DELIVERY_CFG = catalog?.delivery_config || {};
+  const isDelivery = mktOrderState.deliveryType === 'delivery';
   const fields = document.getElementById('delivery-fields');
-  if (fields) fields.style.display = deliveryType === 'delivery' ? '' : 'none';
-  orderModalState.deliveryFee = deliveryType === 'delivery'
-    ? (Number(DELIVERY_CONFIG && DELIVERY_CONFIG.delivery_immediate_fee_cents) || 0)
-    : 0;
-  renderOrderModal();
+  const dayBlock = document.getElementById('order-day-block');
+  if (fields) fields.style.display = isDelivery ? '' : 'none';
+  if (dayBlock) dayBlock.style.display = isDelivery ? 'none' : '';
+  renderMktOrderModal();
 }
 
-async function submitOrder() {
-  const name = (document.getElementById('order-name')?.value ?? orderModalState.name ?? '').trim();
-  const phone = (document.getElementById('order-phone')?.value ?? orderModalState.phone ?? '').trim();
-  const address = (document.getElementById('order-address')?.value ?? orderModalState.address ?? '').trim();
-  const neighborhood = (document.getElementById('order-neighborhood')?.value ?? orderModalState.neighborhood ?? '').trim();
-  const notes = (document.getElementById('order-notes')?.value ?? orderModalState.notes ?? '').trim();
-  
-  if (!name || !phone) {
-    alert('Por favor completa nombre y teléfono');
+async function quoteMktDelivery() {
+  const address = (document.getElementById('order-address')?.value || '').trim();
+  if (!address || address.length < 5) {
+    mktOrderState.error = 'Escribí la dirección completa primero.';
+    renderMktOrderModal();
     return;
   }
-  if (orderModalState.deliveryType === 'delivery' && !address) {
-    alert('Por favor ingresa la dirección para el domicilio');
-    return;
+  const btn = document.querySelector('[data-quote-delivery]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Cotizando…'; }
+  try {
+    const res = await fetch('/api/delivery/quote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ address, subtotal_cents: mktOrderSubtotalCents() })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      mktOrderState.quote = data;
+      mktOrderState.error = '';
+    } else {
+      mktOrderState.quote = null;
+      mktOrderState.error = data.message || 'No pudimos cotizar esa dirección.';
+    }
+  } catch {
+    mktOrderState.quote = null;
+    mktOrderState.error = 'No pudimos cotizar. Revisá tu conexión.';
   }
-  
-  orderModalState.name = name;
-  orderModalState.phone = phone;
-  orderModalState.address = address;
-  orderModalState.neighborhood = neighborhood;
-  orderModalState.notes = notes;
-  
-  const product = FLAVORS.find(f => f.id === orderModalState.productId) || COMBOS.find(c => c.id === orderModalState.productId);
-  if (!product) {
-    alert('Error: producto no encontrado');
-    return;
-  }
-  
-  const subtotal = product.price * orderModalState.quantity;
-  const total = subtotal + orderModalState.deliveryFee;
+  if (btn) { btn.disabled = false; btn.textContent = 'Cotizar domicilio'; }
+  renderMktOrderModal();
+}
 
-  const isCombo = COMBOS.some(c => c.id === product.id);
-  const items = isCombo ? {} : { [product.id]: orderModalState.quantity };
-  const combos = isCombo ? [{ id: product.id, qty: orderModalState.quantity, name: product.name }] : [];
-  const isDelivery = orderModalState.deliveryType === 'delivery';
-  const days = orderableDays();
-  const pickupDay = isDelivery
-    ? (BUSINESS_DATE || new Date().toISOString().slice(0, 10))
-    : (orderModalState.pickupDay || days[0] || '');
-  if (!isDelivery && !pickupDay) {
-    alert('No hay días de recogida disponibles. Escríbenos por WhatsApp.');
-    return;
+async function submitMktOrder() {
+  if (mktOrderState.submitting) return;
+  captureMktOrderForm();
+
+  if (!mktOrderState.name || mktOrderState.name.trim().length < 2) {
+    mktOrderState.error = 'Decinos tu nombre para confirmar.';
+    renderMktOrderModal(); return;
   }
-  const fullAddress = [orderModalState.address, orderModalState.neighborhood].filter(Boolean).join(', ');
-  // El metodo de pago del modal es el id numerico de la tabla payment_methods;
-  // 'cash'/'transfer' son codigos de la UI y no existen como metodo guardado.
-  const payId = Number(orderModalState.paymentMethod);
-  const paymentMethodId = Number.isInteger(payId) && payId > 0 ? payId : null;
+  if (!/^[\d\s\-+()]{7,20}$/.test(mktOrderState.phone)) {
+    mktOrderState.error = 'Ingresá un WhatsApp válido.';
+    renderMktOrderModal(); return;
+  }
+  let phone = mktOrderState.phone.replace(/[^\d]/g, '');
+  if (phone.length === 10 && !phone.startsWith('57')) phone = '57' + phone;
+  if (phone.length < 10) {
+    mktOrderState.error = 'Ingresá un WhatsApp válido (con código de país si aplica).';
+    renderMktOrderModal(); return;
+  }
+  if (mktOrderState.deliveryType === 'delivery') {
+    if (!mktOrderState.quote || !mktOrderState.quote.ok) {
+      mktOrderState.error = 'Cotizá el domicilio antes de enviar.';
+      renderMktOrderModal(); return;
+    }
+    if (!mktOrderState.address || mktOrderState.address.trim().length < 5) {
+      mktOrderState.error = 'Escribí la dirección completa.';
+      renderMktOrderModal(); return;
+    }
+  }
+
+  const items = { ...mktCart.items };
+  const combos = mktCart.combos.map(c => ({
+    id: Number(c.id), qty: Number(c.qty), name: c.name
+  })).filter(c => c.qty > 0);
+  if (Object.keys(items).length === 0 && combos.length === 0) {
+    mktOrderState.error = 'Tu carrito está vacío.';
+    renderMktOrderModal(); return;
+  }
+
+  const days = mktOrderableDays();
+  const pickupDay = mktOrderState.deliveryType === 'delivery'
+    ? (BUSINESS_DATE || new Date().toISOString().slice(0, 10))
+    : (mktOrderState.pickupDay || days[0] || '');
+  if (!pickupDay) {
+    mktOrderState.error = 'No hay días de recogida disponibles. Escríbenos por WhatsApp.';
+    renderMktOrderModal(); return;
+  }
+
+  const deliveryMode = mktOrderState.deliveryType === 'delivery' ? 'immediate' : 'scheduled';
+  const deliveryAddress = mktOrderState.deliveryType === 'delivery'
+    ? [mktOrderState.address, mktOrderState.neighborhood].filter(Boolean).join(', ') : undefined;
+  const deliveryLat = mktOrderState.quote?.lat || null;
+  const deliveryLng = mktOrderState.quote?.lng || null;
+  const deliveryFee = mktOrderState.quote?.fee_cents || 0;
+
+  const payMethod = mktOrderState.paymentMethod;
+  const paymentMethodId = (payMethod && payMethod !== 'cash' && !Number.isNaN(Number(payMethod)))
+    ? Number(payMethod)
+    : null;
+
+  const notes = mktOrderState.notes || undefined;
+  const id = 'ord-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+
+  const payload = {
+    id, customer_name: mktOrderState.name.trim(), customer_phone: phone,
+    pickup_day: pickupDay, items, combos,
+    total: mktOrderTotalCents(), notes, source: 'landing',
+    delivery_mode: deliveryMode,
+    delivery_address: deliveryAddress,
+    delivery_lat: deliveryLat, delivery_lng: deliveryLng,
+    delivery_fee_cents: deliveryFee,
+    payment_method_id: paymentMethodId
+  };
+
+  mktOrderState.submitting = true;
+  mktOrderState.error = '';
+  renderMktOrderModal();
 
   try {
     const res = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: 'ord-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
-        customer_name: name,
-        customer_phone: phone,
-        pickup_day: pickupDay,
-        items,
-        combos,
-        total,
-        notes: notes || undefined,
-        source: 'landing',
-        delivery_mode: isDelivery ? 'immediate' : 'scheduled',
-        delivery_address: isDelivery ? fullAddress : undefined,
-        payment_method_id: paymentMethodId
-      })
+      body: JSON.stringify(payload)
     });
-
-    if (res.ok) {
-      const data = await res.json();
-      // El servidor crea el intent de pago cuando el metodo tiene pasarela
-      // (2026-11-04): se guarda para ofrecer el link en el paso 4.
-      orderModalState.payment = data.payment || null;
-      orderModalState.step = 4;
-      renderOrderModal();
-
-      const wppMsg = `Hola! Mi pedido #${String(data.id || '').slice(0, 8)}: ${product.name} x${orderModalState.quantity} - Total $${total.toLocaleString('es-CO')} COP. ${isDelivery ? 'Domicilio a: ' + fullAddress : 'Recoger en cocina el ' + pickupDay}. Pago: ${orderModalState.paymentMethod}. ${notes ? 'Notas: ' + notes : ''}`;
-      window.open(`https://api.whatsapp.com/send/?phone=573213050426&text=${encodeURIComponent(wppMsg)}`, '_blank');
-    } else {
-      const err = await res.json();
-      alert('Error al crear el pedido: ' + (err.message || 'Intenta de nuevo'));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      mktOrderState.error = data.message || `Error ${res.status}`;
+      mktOrderState.submitting = false;
+      renderMktOrderModal();
+      return;
     }
+    // Éxito
+    mktOrderState.order = data;
+    mktOrderState.payment = data.payment || null;
+    mktOrderState.step = MKT_MODAL_STEPS.DONE;
+    renderMktOrderModal();
+
+    // Abre WhatsApp con el resumen del pedido (como en el flujo viejo)
+    const wppMsg = `Hola! Mi pedido #${String(data.id || '').slice(0, 8)}: ${Object.keys(data.pricing?.lines || []).length} items - Total $${Number(data.total || 0).toLocaleString('es-CO')} COP. ${deliveryMode === 'immediate' ? 'Domicilio a: ' + (deliveryAddress || '') : 'Recoger en cocina el ' + pickupDay}. ${notes ? 'Notas: ' + notes : ''}`;
+    window.open(`https://api.whatsapp.com/send/?phone=573213050426&text=${encodeURIComponent(wppMsg)}`, '_blank');
+
+    // Limpia carrito tras éxito
+    mktCart = { items: {}, combos: [] };
+    saveMktCart();
+    afterMktCartChange();
+
   } catch (e) {
     console.error('Error submitting order:', e);
-    alert('Error de conexión. Intenta de nuevo.');
+    mktOrderState.error = 'Error de conexión. Intenta de nuevo.';
+    mktOrderState.submitting = false;
+    renderMktOrderModal();
   }
 }
 
-window.openOrderModal = openOrderModal;
-window.closeOrderModal = closeOrderModal;
-window.goToOrderStep = goToOrderStep;
-window.selectProductForOrder = selectProductForOrder;
-window.selectPayMethod = selectPayMethod;
-window.updateDeliveryFee = updateDeliveryFee;
-window.submitOrder = submitOrder;
-
-// ==== DELEGACION DE CLICKS ====
-// Antes cada boton llevaba onclick='fn(JSON.stringify(x))'; un apostrofe en el
-// nombre cerraba el atributo (XSS almacenado admin -> publico). El payload
-// viaja en data-* y se parsea aqui. Este bloque debe quedar a nivel superior
-// del script: dentro de otra funcion los listeners solo existian tras llamar
-// a esa funcion y los botones no respondian.
+// === DELEGACIÓN GLOBAL DE CLICKS (modal + carrito) ===
 document.addEventListener('click', (ev) => {
-  // Abrir modal de pedido
+  // Abrir modal de pedido (hero CTA o carousel)
   if (ev.target.closest('[data-open-order]')) {
     ev.preventDefault();
-    openOrderModal();
+    const pid = ev.target.closest('[data-open-order]')?.dataset?.openOrder;
+    openOrderModal(pid);
     return;
   }
-  // Cerrar modal de pedido
+  // Cerrar modal
   if (ev.target.closest('[data-close-order]')) {
     ev.preventDefault();
     closeOrderModal();
     return;
   }
-  // Submit del formulario de pedido
-  if (ev.target.closest('[data-submit-order]')) {
-    ev.preventDefault();
-    submitOrder();
-    return;
-  }
-  // Cambio de paso en el modal
+  // Cambio de paso
   const stepBtn = ev.target.closest('[data-order-step]');
   if (stepBtn) {
     ev.preventDefault();
-    goToOrderStep(parseInt(stepBtn.dataset.orderStep, 10));
+    goToMktStep(parseInt(stepBtn.dataset.orderStep, 10));
     return;
   }
-  // Selección de producto en el modal
+  // Selección de producto en el modal (agrega al carrito y va al paso 2)
   const productPick = ev.target.closest('[data-product-pick]');
   if (productPick) {
     ev.preventDefault();
-    selectProductForOrder(productPick.dataset.productPick);
+    const fid = productPick.dataset.productPick;
+    const f = FLAVORS.find(x => String(x.id) === String(fid));
+    if (f) {
+      mktCart.items[fid] = (Number(mktCart.items[fid]) || 0) + 1;
+      saveMktCart();
+    }
+    goToMktStep(MKT_MODAL_STEPS.DATA);
     return;
   }
   // Selección de método de pago
   const payMethod = ev.target.closest('[data-pay-method]');
   if (payMethod) {
     ev.preventDefault();
-    selectPayMethod(payMethod.dataset.payMethod);
+    mktOrderState.paymentMethod = payMethod.dataset.payMethod;
+    renderMktOrderModal();
     return;
   }
-  // Delegación legacy (compat)
-  const actionBtn = ev.target.closest('[data-action][data-payload]');
-  if (actionBtn) {
-    const fn = window[actionBtn.dataset.action];
-    if (typeof fn === 'function') {
-      let payload = null;
-      try { payload = JSON.parse(actionBtn.dataset.payload); } catch (e) { console.warn('[mymochis] payload invalido', e); }
-      fn(payload);
-    }
+  // Cotización de domicilio
+  if (ev.target.closest('[data-quote-delivery]')) {
+    ev.preventDefault();
+    quoteMktDelivery();
+    return;
+  }
+  // Submit del pedido
+  if (ev.target.closest('[data-submit-order]')) {
+    ev.preventDefault();
+    submitMktOrder();
+    return;
   }
 });
 
+// Exponer API para la isla React (carousel)
+window.openOrderModal = openOrderModal;
+
+// ==== CARRITO: barra ====
+function openMktModal() {
+  openOrderModal();
+}
+function closeMktModal() {
+  closeOrderModal();
+}
+
+// ==== BARRA CARRITO ====
+document.getElementById('mkt-cart-bar')?.addEventListener('click', openMktModal);
+document.getElementById('mkt-cart-bar')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMktModal(); }
+});
+
+// ==== MERCADO: inicialización ====
+mktCart = loadMktCart();
+
+// Renderizar barra del carrito cuando el DOM esté listo
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderMktCartBar, { once: true });
+} else {
+  renderMktCartBar();
+}
+
+// ==== INICIALIZACIÓN ====
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', loadConfig);
+} else {
+  loadConfig();
+}
 </script>
+
+<!-- Barra del carrito (fija abajo) -->
+<div class="mkt-cart-bar" id="mkt-cart-bar" role="button" tabindex="0" aria-label="Ver carrito" title="Ver carrito">
+  <div class="mkt-cart-bar__info">
+    <div class="mkt-cart-bar__count" id="mkt-cart-count">0 items</div>
+    <div class="mkt-cart-bar__total" id="mkt-cart-total">$0</div>
+  </div>
+  <button class="mkt-cart-bar__cta" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    <span>Ver carrito</span>
+  </button>
+</div>
 
 <!-- Modal de pedido (sheet flotante con fondo difuminado) -->
 <div class="order-modal" id="order-modal" role="dialog" aria-modal="true" hidden style="position:fixed; inset:0; z-index:1000; background:rgba(32,48,74,0.5); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);">

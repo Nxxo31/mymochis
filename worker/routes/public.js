@@ -1,6 +1,7 @@
 import { Router } from '../router.js';
 import { businessClock } from '../lib/business-time.js';
 import { selectDeliveryFreeRule } from '../lib/delivery-rules.js';
+import { pickupCutoffFor, combineDateAndTime, weekdayForDate } from '../lib/business-time.js';
 
 const router = new Router();
 
@@ -80,7 +81,7 @@ async function handler(req, res) {
   };
   const releaseWindows = await db.prepare(`
     SELECT rw.id, rw.release_date, rw.cutoff_at, rw.status, rw.notes,
-           ri.id AS item_id, ri.flavor_id, ri.units_available, ri.units_sold,
+           ri.id AS item_id, ri.flavor_id, ri.units_available, ri.units_sold, ri.units_reserved,
            f.name AS flavor_name, f.price AS flavor_price, f.color AS flavor_color
     FROM release_windows rw
     LEFT JOIN release_items ri ON ri.window_id = rw.id
@@ -89,11 +90,24 @@ async function handler(req, res) {
     ORDER BY rw.release_date DESC, rw.id DESC, f.sort_order
   `).all();
   const releaseWindowsById = {};
+  const activeSchedule = deliverySchedule.filter(s => s.active === 1);
+  const cutoffCache = new Map();
+  const cutoffFor = (releaseDate) => {
+    if (!cutoffCache.has(releaseDate)) {
+      cutoffCache.set(releaseDate, pickupCutoffFor(releaseDate, activeSchedule));
+    }
+    return cutoffCache.get(releaseDate);
+  };
   for (const r of releaseWindows) {
     if (!releaseWindowsById[r.id]) {
+      const cutoff = cutoffFor(r.release_date);
       releaseWindowsById[r.id] = {
         id: r.id, release_date: r.release_date, cutoff_at: r.cutoff_at,
-        status: r.status, notes: r.notes, items: []
+        status: r.status, notes: r.notes,
+        orderable: cutoff.orderable,
+        cutoff_computed_at: cutoff.cutoffAt,
+        not_orderable_reason: cutoff.reason,
+        items: []
       };
     }
     if (r.item_id != null) {
@@ -101,7 +115,8 @@ async function handler(req, res) {
         id: r.item_id, flavor_id: r.flavor_id, flavor_name: r.flavor_name,
         flavor_price: r.flavor_price, flavor_color: r.flavor_color,
         units_available: r.units_available, units_sold: r.units_sold,
-        units_remaining: Math.max(0, r.units_available - r.units_sold)
+        units_reserved: r.units_reserved,
+        units_remaining: Math.max(0, r.units_available - (r.units_sold || 0) - (r.units_reserved || 0))
       });
     }
   }

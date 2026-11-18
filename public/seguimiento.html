@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/ui.css">
+<meta name="theme-color" content="#62D3EC">
+<title>Seguir mi pedido · Mochi's Land</title>
+<meta name="description" content="Sigue tu pedido de Mochi's Land: estado, reparto y ubicacion del domiciliario en el mapa.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="logo-mochis-land.svg">
+<link rel="manifest" href="manifest.json">
+
+<!-- CSP: mismo que el del server (helmet) + maps.googleapis.com para el
+     mapa del reparto. Sin esta linea el loader de Google Maps queda
+     bloqueado y el mapa nunca pinta. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://maps.googleapis.com; base-uri 'self'; form-action 'self'">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   MyMochis · SEGUIMIENTO DEL PEDIDO (cliente)
+   Mismo lenguaje visual que la tienda: claymorphism pastel + radios grandes.
+   Movil primero: el 90% del trafico entra desde el celular.
+   ========================================================================== */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: color-mix(in srgb, var(--canvas) 85%, transparent);
+  background-image:
+    radial-gradient(circle at 12% 4%,  color-mix(in srgb, var(--fresa) 24%, transparent) 0%, transparent 34%),
+    radial-gradient(circle at 90% 14%, color-mix(in srgb, var(--ube) 18%, transparent) 0%, transparent 32%);
+  background-attachment: fixed;
+  line-height: 1.55;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; }
+a { color: var(--sky-ink); }
+
+/* ---------- HEADER ---------- */
+header {
+  position: sticky; top: 12px; z-index: 100;
+  margin: 12px 16px 0;
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 999px;
+  box-shadow: var(--clay-shadow-sm), inset 1px -1px 2px rgba(255,255,255,0.6);
+}
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px 8px 18px; max-width: 760px; margin: 0 auto; gap: 10px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: 20px;
+  color: var(--clay-ink); text-decoration: none; min-height: 44px;
+}
+.brand-mark { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--mochi-crema); }
+.brand-name .dot { color: var(--sakura-ink); }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  background: var(--clay-surface); color: var(--clay-ink-soft);
+  font-weight: 700; font-size: 13px; text-decoration: none;
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+}
+.back-link:hover { color: var(--clay-ink); text-decoration: none; }
+
+/* ---------- LAYOUT ---------- */
+main { max-width: 760px; margin: 0 auto; padding: 22px 16px 60px; }
+
+.page-head { text-align: center; margin-bottom: 22px; }
+.page-head h1 { font-size: clamp(26px, 6vw, 38px); font-weight: 700; letter-spacing: -0.8px; }
+.page-head .sub { color: var(--clay-ink-soft); font-size: 14px; margin-top: 6px; }
+
+.card {
+  background: var(--clay-surface);
+  border: 0; border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--clay-shadow-md), inset 3px -3px 6px rgba(255,255,255,0.85);
+  margin-bottom: 16px;
+}
+
+/* ---------- FORM ---------- */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--clay-ink-soft); margin-bottom: 6px;
+}
+.field input {
+  width: 100%; min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 16px;
+  font: inherit; font-size: 15px;
+  background: var(--canvas); color: var(--ink);
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+}
+.field input:focus { outline: 3px solid color-mix(in srgb, var(--sky) 60%, transparent); outline-offset: 2px; }
+.field .hint { font-size: 12px; color: var(--clay-ink-soft); margin-top: 5px; }
+
+.btn-track {
+  width: 100%; min-height: 50px;
+  border: 0; border-radius: 999px;
+  background: var(--sakura-ink); color: #fff;
+  font-family: var(--font-body); font-weight: 700; font-size: 15px;
+  cursor: pointer;
+  box-shadow: var(--clay-shadow-md), inset 2px -2px 4px rgba(255,255,255,0.3);
+  transition: transform 0.18s, box-shadow 0.2s;
+}
+.btn-track:hover { transform: translateY(-1px); box-shadow: var(--clay-shadow-lg); }
+.btn-track:active { transform: scale(0.98); }
+.btn-track[disabled] { opacity: 0.6; cursor: wait; }
+
+.alert {
+  display: none; align-items: center; gap: 10px;
+  border-radius: 16px; padding: 12px 14px; font-size: 13.5px;
+  margin-bottom: 14px; font-weight: 600;
+}
+.alert.visible { display: flex; }
+.alert.error { background: var(--danger-soft); color: var(--danger); }
+.alert.info  { background: var(--info-soft); color: var(--info); }
+
+/* ---------- STATUS ---------- */
+.status-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.status-emoji { font-size: 40px; line-height: 1; }
+.status-hero h2 { font-size: 22px; font-weight: 700; }
+.status-hero .sub { font-size: 13px; color: var(--clay-ink-soft); }
+
+.chip {
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+  background: var(--mochi-crema); color: var(--crema-ink);
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+}
+.chip.on_way { background: var(--mochi-cyan); color: var(--cyan-ink); }
+.chip.delivered { background: var(--mochi-matcha); color: var(--matcha-ink); }
+.chip.picked_up { background: var(--mochi-durazno); color: var(--durazno-ink); }
+.chip.assigned { background: var(--mochi-ube); color: var(--ube-ink); }
+
+/* ---------- TIMELINE ---------- */
+.timeline { display: grid; gap: 0; margin-top: 6px; }
+.tl-row { display: grid; grid-template-columns: 26px 1fr; gap: 12px; }
+.tl-marks { display: grid; }
+.tl-dot {
+  width: 14px; height: 14px; border-radius: 50%; margin: 4px auto 0;
+  background: var(--line-strong);
+  box-shadow: 0 0 0 4px var(--clay-canvas);
+}
+.tl-row.done .tl-dot { background: var(--matcha); }
+.tl-row.now .tl-dot { background: var(--sakura-ink); box-shadow: 0 0 0 4px var(--sakura-soft); }
+.tl-line { width: 2px; background: var(--line); margin: 4px auto; min-height: 22px; }
+.tl-row:last-child .tl-line { background: transparent; }
+.tl-body { padding-bottom: 14px; }
+.tl-body b { display: block; font-size: 14px; }
+.tl-body span { font-size: 12px; color: var(--clay-ink-soft); }
+.tl-row.pending .tl-body b { color: var(--clay-ink-soft); font-weight: 600; }
+
+/* ---------- MAPA ---------- */
+.maps-shell {
+  border-radius: 18px; overflow: hidden;
+  background: var(--clay-canvas);
+  box-shadow: var(--clay-shadow-sm), inset 2px -2px 4px rgba(255,255,255,0.6);
+}
+.maps-frame { position: relative; width: 100%; height: 320px; min-height: 240px; }
+.maps-placeholder {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 8px; padding: 18px; text-align: center;
+  font-size: 13px; color: var(--clay-ink-soft);
+}
+.maps-legend {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  padding: 10px 14px; font-size: 12px; color: var(--clay-ink-soft);
+  border-top: 1px solid var(--line);
+}
+.maps-legend i { font-style: normal; }
+
+/* ---------- DOMICILIARIO ---------- */
+.courier-row { display: flex; align-items: center; gap: 12px; }
+.courier-avatar {
+  width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; background: var(--mochi-crema);
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+}
+.courier-info { flex: 1; min-width: 0; }
+.courier-info b { display: block; font-size: 15px; }
+.courier-info span { font-size: 12.5px; color: var(--clay-ink-soft); }
+.courier-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.mini-btn {
+  flex: 1; min-width: 130px; min-height: 46px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 0; border-radius: 999px;
+  background: var(--clay-surface); color: var(--clay-ink);
+  font-family: var(--font-body); font-weight: 700; font-size: 13.5px;
+  cursor: pointer; text-decoration: none;
+  box-shadow: var(--clay-shadow-xs), inset 1px -1px 2px rgba(255,255,255,0.7);
+}
+.mini-btn.primary { background: var(--mochi-cyan); color: var(--cyan-ink); }
+.mini-btn.ok { background: var(--mochi-matcha); color: var(--matcha-ink); }
+
+/* ---------- RESUMEN ---------- */
+.sum-row {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px;
+}
+.sum-row:last-child { border-bottom: 0; font-weight: 700; font-size: 16px; }
+.sum-row .lbl { color: var(--clay-ink-soft); }
+.sum-row .val { font-family: var(--font-display); font-weight: 700; text-align: right; }
+
+.foot { text-align: center; font-size: 12px; color: var(--clay-ink-soft); padding: 10px 0 30px; }
+
+.hidden { display: none !important; }
+
+@media (max-width: 560px) {
+  main { padding: 18px 12px 50px; }
+  .card { padding: 16px; }
+  .maps-frame { height: 260px; }
+  .courier-actions .mini-btn { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="/" class="brand">
+      <img class="brand-mark" src="logo-mochis-land.svg" alt="Mochi's Land">
+      <span class="brand-name">Mochi's <span class="dot">Land</span></span>
+    </a>
+    <a href="/#marketplace" class="back-link">← Mercado</a>
+  </div>
+</header>
+
+<main>
+
+  <div class="page-head">
+    <h1>Seguir mi pedido</h1>
+    <p class="sub">Mirá en qué estado está y dónde está tu domiciliario.</p>
+  </div>
+
+  <!-- ============ FORM ============ -->
+  <form class="card" id="track-form">
+    <div class="alert error" id="form-error" role="alert"></div>
+    <div class="field">
+      <label for="order-id">Código del pedido</label>
+      <input type="text" id="order-id" placeholder="Ej: SEED-MAP-mwkx1uy2" autocomplete="off" spellcheck="false" required>
+      <div class="hint">Te lo confirmamos por WhatsApp cuando hacés el pedido.</div>
+    </div>
+    <div class="field">
+      <label for="phone-last">Últimos 4 dígitos de tu WhatsApp</label>
+      <input type="text" id="phone-last" inputmode="numeric" maxlength="4" placeholder="Ej: 8877" autocomplete="off" required>
+      <div class="hint">Es para confirmar que el pedido es tuyo. No mostramos tu número completo.</div>
+    </div>
+    <button type="submit" class="btn-track" id="track-btn">Ver mi pedido →</button>
+  </form>
+
+  <!-- ============ RESULTADO ============ -->
+  <div id="result" class="hidden">
+
+    <!-- Estado -->
+    <div class="card">
+      <div class="status-hero">
+        <div class="status-emoji" id="status-emoji">🧁</div>
+        <div>
+          <h2 id="status-title">Cargando…</h2>
+          <div class="sub" id="status-sub"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="status-chips"></div>
+    </div>
+
+    <!-- Reparto -->
+    <div class="card" id="dispatch-card">
+      <h3 style="font-size:18px;margin-bottom:14px">Tu reparto</h3>
+      <div class="courier-row">
+        <div class="courier-avatar">🏍️</div>
+        <div class="courier-info">
+          <b id="courier-name">Domiciliario</b>
+          <span id="courier-status">—</span>
+        </div>
+      </div>
+      <div class="courier-actions">
+        <a class="mini-btn primary" id="btn-wsp" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="mini-btn" id="btn-call" href="#">📞 Llamar</a>
+        <a class="mini-btn ok" id="btn-nav" href="#" target="_blank" rel="noopener">🧭 Ver ruta</a>
+      </div>
+    </div>
+
+    <!-- Mapa -->
+    <div class="card">
+      <h3 style="font-size:18px;margin-bottom:12px">🗺️ En el mapa</h3>
+      <div class="maps-shell">
+        <div class="maps-frame" id="track-map">
+          <div class="maps-placeholder" id="map-placeholder">
+            <strong>Cargando mapa…</strong>
+            <span id="map-placeholder-text">Inicializando…</span>
+          </div>
+        </div>
+        <div class="maps-legend">
+          <i>🏍️ Domiciliario</i>
+          <i>📍 Tu dirección</i>
+        </div>
+      </div>
+      <div class="hint" id="map-info" style="font-size:12.5px;color:var(--clay-ink-soft);margin-top:8px"></div>
+    </div>
+
+    <!-- Línea de tiempo -->
+    <div class="card">
+      <h3 style="font-size:18px;margin-bottom:12px">Historial</h3>
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <!-- Resumen del pedido -->
+    <div class="card">
+      <h3 style="font-size:18px;margin-bottom:12px">Tu pedido</h3>
+      <div id="order-lines"></div>
+      <div class="sum-row" style="margin-top:8px">
+        <span class="lbl">Total</span>
+        <span class="val" id="order-total">$0</span>
+      </div>
+    </div>
+
+    <div class="foot">Se actualiza solo cada 15 segundos.</div>
+  </div>
+
+</main>
+
+<script type="module">
+import { MapsPicker } from '/js/maps-picker.js';
+
+const $ = (s) => document.querySelector(s);
+
+let map = null;
+let markerDestino = null;
+let markerDomiciliario = null;
+let timer = null;
+let estadoActual = null;
+
+const EMOJI = {
+  pending: '🧁', confirmed: '✅', ready: '📦',
+  delivered: '🎉', cancelled: '❌',
+  assigned: '🧑‍🍳', picked_up: '🏍️', on_way: '🛵',
+  failed: '⚠️',
+};
+
+function fmt(n) {
+  return '$' + Number(n || 0).toLocaleString('es-CO');
+}
+
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function showError(msg) {
+  const el = $('#form-error');
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+
+function hideError() {
+  $('#form-error').classList.remove('visible');
+}
+
+// ---------------------------------------------------------------- MAPA
+async function initMap() {
+  if (map) return map;
+  let cfg = { ready: false, browser_key: null, map_id: null, reason: 'Sin configuracion.' };
+  try {
+    const r = await fetch('/api/track/maps-config');
+    if (r.ok) cfg = await r.json();
+  } catch {}
+
+  if (!cfg.ready) {
+    $('#map-placeholder-text').textContent =
+      cfg.reason || 'El mapa no esta configurado todavia. Tu pedido se sigue igual: escribinos por WhatsApp.';
+    return null;
+  }
+
+  map = new MapsPicker({
+    container: 'track-map',
+    apiKey: cfg.browser_key,
+    mapId: cfg.map_id,
+    readOnly: true,
+    center: { lat: 2.9273, lng: -75.2898 },
+    zoom: 13,
+  });
+  const ok = await map.start();
+  if (!ok) {
+    $('#map-placeholder-text').textContent = 'No pudimos cargar el mapa. Escribinos por WhatsApp y te ayudamos.';
+    return null;
+  }
+  $('#map-placeholder').style.display = 'none';
+  return map;
+}
+
+function pintarMapa(data) {
+  const destino = data.map && data.map.destination;
+  const courier = data.map && data.map.courier;
+  if (!map) return;
+
+  if (destino) {
+    if (!markerDestino) {
+      markerDestino = map.addMarker({
+        id: 'destino', lat: destino.lat, lng: destino.lng,
+        title: 'Tu direccion', label: '📍', color: '#7BBC46',
+      });
+    } else {
+      map.moveMarker(markerDestino, destino.lat, destino.lng);
+    }
+  }
+  if (courier) {
+    if (!markerDomiciliario) {
+      markerDomiciliario = map.addMarker({
+        id: 'domiciliario', lat: courier.lat, lng: courier.lng,
+        title: 'Tu domiciliario', label: '🏍️', color: '#E94560',
+      });
+    } else {
+      map.moveMarker(markerDomiciliario, courier.lat, courier.lng);
+    }
+  }
+
+  // El centro del mapa: el destino, o el domiciliario si todavia no hay destino.
+  const foco = destino || courier;
+  if (foco) {
+    map.setCenter({ lat: foco.lat, lng: foco.lng });
+    map.setZoom(15);
+  }
+
+  const bits = [];
+  if (data.dispatch && data.dispatch.distance_km != null) {
+    bits.push(`${data.dispatch.distance_km} km de distancia`);
+  }
+  if (data.dispatch && data.dispatch.eta_minutes != null) {
+    bits.push(`llega en ~${data.dispatch.eta_minutes} min`);
+  }
+  $('#map-info').textContent = bits.join(' · ');
+}
+
+// ---------------------------------------------------------------- RENDER
+function render(data) {
+  estadoActual = data;
+  const o = data.order;
+  const d = data.dispatch;
+
+  $('#status-emoji').textContent = EMOJI[o.status] || '🧁';
+  $('#status-title').textContent = o.status_label;
+
+  const chips = [];
+  chips.push(`<span class="chip">Pedido ${esc(o.id.slice(0, 12))}</span>`);
+  if (d) chips.push(`<span class="chip ${esc(d.status)}">${esc(d.status_label)}</span>`);
+  chips.push(`<span class="chip">${o.payment_status === 'paid' ? '💰 Pagado' : '⏳ Pendiente de pago'}</span>`);
+  if (o.delivery_mode === 'immediate') chips.push('<span class="chip">🛵 A domicilio</span>');
+  else if (o.pickup_day) chips.push(`<span class="chip">🏪 Recogida · ${esc(o.pickup_weekday || o.pickup_day)}</span>`);
+  $('#status-chips').innerHTML = chips.join('');
+
+  const subBits = [];
+  if (d && d.courier_name) subBits.push(`${d.courier_name} lleva tu pedido`);
+  else if (d) subBits.push('Asignamos un domicillero');
+  else subBits.push('Tu pedido esta en cola');
+  if (d && d.eta_minutes != null) subBits.push(`llega en ~${d.eta_minutes} min`);
+  $('#status-sub').textContent = subBits.join(' · ');
+
+  // Reparto
+  const card = $('#dispatch-card');
+  if (!d) {
+    card.classList.add('hidden');
+  } else {
+    card.classList.remove('hidden');
+    $('#courier-name').textContent = d.courier_name || 'Domiciliario asignado';
+    const cs = [];
+    cs.push(d.status_label);
+    if (d.distance_km != null) cs.push(`${d.distance_km} km`);
+    if (d.eta_minutes != null) cs.push(`~${d.eta_minutes} min`);
+    $('#courier-status').textContent = cs.join(' · ');
+
+    const tel = d.courier_phone ? String(d.courier_phone).replace(/\D/g, '') : '';
+    $('#btn-call').href = tel ? `tel:+${tel}` : '#';
+    $('#btn-call').classList.toggle('hidden', !tel);
+    $('#btn-wsp').href = tel ? `https://wa.me/${tel}` : '#';
+    $('#btn-wsp').classList.toggle('hidden', !tel);
+
+    const nav = $('#btn-nav');
+    const destino = data.map && data.map.destination;
+    if (destino) {
+      nav.href = `https://www.google.com/maps/dir/?api=1&destination=${destino.lat},${destino.lng}`;
+      nav.classList.remove('hidden');
+    } else {
+      nav.classList.add('hidden');
+    }
+  }
+
+  // Historial
+  const tl = data.timeline || [];
+  const ultimo = tl.length ? tl[tl.length - 1].label : null;
+  $('#timeline').innerHTML = tl.map((t, i) => {
+    const esUltimo = i === tl.length - 1;
+    const clase = esUltimo ? 'now' : 'done';
+    const hora = t.at ? new Date(t.at).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    return `<div class="tl-row ${clase}">
+      <div class="tl-marks"><div class="tl-dot"></div>${esUltimo ? '' : '<div class="tl-line"></div>'}</div>
+      <div class="tl-body"><b>${esc(t.label)}</b><span>${esc(hora)}${t.detail ? ' · ' + esc(t.detail) : ''}</span></div>
+    </div>`;
+  }).join('') || '<div class="sub">Todavia no hay movimientos.</div>';
+
+  // Resumen
+  $('#order-lines').innerHTML = (o.lines || []).map(l =>
+    `<div class="sum-row"><span class="lbl">${esc(l.qty)} × ${esc(l.name)}</span></div>`
+  ).join('');
+  $('#order-total').textContent = fmt(o.total);
+}
+
+// ---------------------------------------------------------------- DATOS
+async function cargar(id, phone) {
+  const r = await fetch(`/api/track/${encodeURIComponent(id)}?phone=${encodeURIComponent(phone)}`);
+  let data = null;
+  try { data = await r.json(); } catch {}
+  if (!r.ok) {
+    throw new Error((data && data.message) || 'No pudimos encontrar ese pedido.');
+  }
+  $('#result').classList.remove('hidden');
+  render(data);
+
+  // El mapa solo se pide cuando hay algo que mostrar: destino o
+  // domiciliario. Un pedido de RECOGIDA no tiene ninguno de los dos, y
+  // cargar Google Maps ahi es una llamada de pago que no muestra nada.
+  const hayDestino = !!(data.map && data.map.destination);
+  const hayDomiciliario = !!(data.map && data.map.courier);
+  if (!hayDestino && !hayDomiciliario) {
+    $('#map-placeholder-text').textContent =
+      'Este pedido es de recogida en la cocina: no hay reparto que seguir en el mapa.';
+    const ph = document.getElementById('map-placeholder');
+    if (ph) ph.style.display = 'flex';
+    return;
+  }
+
+  await initMap();
+  pintarMapa(data);
+}
+
+async function refrescar() {
+  if (!estadoActual) return;
+  const id = $('#order-id').value.trim();
+  const phone = $('#phone-last').value.trim();
+  if (!id || !phone) return;
+  try {
+    await cargar(id, phone);
+  } catch (e) {
+    showError(e.message);
+  }
+}
+
+$('#track-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  hideError();
+  const id = $('#order-id').value.trim();
+  const phone = $('#phone-last').value.trim();
+  if (!id) return showError('Escribí el código del pedido.');
+  if (!/^\d{4}$/.test(phone)) return showError('Los últimos 4 dígitos son 4 números.');
+  const btn = $('#track-btn');
+  btn.disabled = true;
+  btn.textContent = 'Buscando…';
+  try {
+    await cargar(id, phone);
+    if (timer) clearInterval(timer);
+    timer = setInterval(refrescar, 15000);
+    // El link queda listo para compartir: el?id=..&phone=..
+    history.replaceState(null, '', `?id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}`);
+  } catch (err) {
+    showError(err.message);
+    $('#result').classList.add('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Ver mi pedido →';
+  }
+});
+
+// Soporta abrir el link directo con ?id=..&phone=..
+(function init() {
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const phone = params.get('phone');
+  if (id && phone) {
+    $('#order-id').value = id;
+    $('#phone-last').value = phone;
+    $('#track-form').dispatchEvent(new Event('submit', { cancelable: true }));
+  }
+})();
+</script>
+
+</body>
+</html>

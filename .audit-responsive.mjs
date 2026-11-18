@@ -14,8 +14,9 @@ const VIEWPORTS = [
 
 const PAGES = [
   { name: 'landing', url: '/index.html' },
-  { name: 'tienda', url: '/tienda.html' },
+  { name: 'mercado', url: '/#marketplace' },
   { name: 'panel', url: '/manage.html' },
+  { name: 'seguimiento', url: '/seguimiento.html' },
 ];
 
 const browser = await chromium.launch();

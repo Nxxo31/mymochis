@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import { openTestDb, writeTx } from './helpers/db.js';
 import { businessClock } from '../src/lib/business-time.js';
 import { computeDeliveryFeeCents } from '../src/lib/delivery-fee.js';
 import {
@@ -34,11 +34,28 @@ let ruleId;
 async function waitReady(timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (child && (child.exitCode !== null || child.signalCode !== null)) break;
+    if (child && (child.exitCode !== null || child.signalCode !== null)) {
+      throw new Error(
+        `el server del test no arranco (exit=${child.exitCode}) — revisa si el puerto ${PORT} ya esta ocupado`
+      );
+    }
     try {
       const r = await fetch(`${BASE}/api/health`, { signal: AbortSignal.timeout(2000) });
-      if (r.ok) return;
-    } catch {}
+      // El health puede responder OTRO server que ya escuche en este puerto:
+      // en ese caso nuestro child va a morir con EADDRINUSE. Comprobamos que
+      // sigue vivo antes de dar el server por listo.
+      if (r.ok) {
+        await new Promise(r2 => setTimeout(r2, 250));
+        if (child && (child.exitCode !== null || child.signalCode !== null)) {
+          throw new Error(
+            `el puerto ${PORT} ya estaba ocupado por otro proceso: este test usaria el server ajeno`
+          );
+        }
+        return;
+      }
+    } catch (e) {
+      if (e && /puerto/.test(String(e.message))) throw e;
+    }
     await new Promise(r => setTimeout(r, 300));
   }
   throw new Error('server did not start');
@@ -167,12 +184,12 @@ before(async () => {
     body: { id: FLAVOR_ID, name: 'D1 Fresa', price: FLAVOR_PRICE, available: 1 },
   });
   assert.equal(flavor.status, 201, JSON.stringify(flavor.json));
-  const db = new DatabaseSync(dbPath);
-  db.prepare(`
+  const db = openTestDb(dbPath);
+  writeTx(db, () => db.prepare(`
     INSERT INTO geocoded_addresses (raw_address, lat, lng, display_name, lookup_count)
     VALUES (?, ?, ?, ?, 1)
     ON CONFLICT(raw_address) DO UPDATE SET lat = excluded.lat, lng = excluded.lng
-  `).run(ADDRESS, 2.9754, -75.1812, 'Dirección de prueba');
+  `).run(ADDRESS, 2.9754, -75.1812, 'Dirección de prueba'));
   db.close();
   const config = await api('PUT', '/api/delivery-config', {
     accessToken: token,

@@ -18,7 +18,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import { openTestDb, writeTx } from './helpers/db.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -36,11 +36,28 @@ let dateLunes, dateSabado, dateDomingo, flavorId, comboId;
 async function waitReady(timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (child && (child.exitCode !== null || child.signalCode !== null)) break;
+    if (child && (child.exitCode !== null || child.signalCode !== null)) {
+      throw new Error(
+        `el server del test no arranco (exit=${child.exitCode}) — revisa si el puerto ${PORT} ya esta ocupado`
+      );
+    }
     try {
       const r = await fetch(`${BASE}/api/health`, { signal: AbortSignal.timeout(2000) });
-      if (r.ok) return;
-    } catch {}
+      // El health puede responder OTRO server que ya escuche en este puerto:
+      // en ese caso nuestro child va a morir con EADDRINUSE. Comprobamos que
+      // sigue vivo antes de dar el server por listo.
+      if (r.ok) {
+        await new Promise(r2 => setTimeout(r2, 250));
+        if (child && (child.exitCode !== null || child.signalCode !== null)) {
+          throw new Error(
+            `el puerto ${PORT} ya estaba ocupado por otro proceso: este test usaria el server ajeno`
+          );
+        }
+        return;
+      }
+    } catch (e) {
+      if (e && /puerto/.test(String(e.message))) throw e;
+    }
     await new Promise(r => setTimeout(r, 300));
   }
   throw new Error('server did not start');
@@ -113,12 +130,12 @@ before(async () => {
   assert.ok(token, 'login fallo');
 
   // Cache de geocodificado: el test no toca la red.
-  const cache = new DatabaseSync(dbPath);
-  cache.prepare(`
+  const cache = openTestDb(dbPath);
+  writeTx(cache, () => cache.prepare(`
     INSERT INTO geocoded_addresses (raw_address, lat, lng, display_name, lookup_count)
     VALUES (?, ?, ?, ?, 1)
     ON CONFLICT(raw_address) DO UPDATE SET lat = excluded.lat, lng = excluded.lng
-  `).run(ADDRESS, ZONE.lat, ZONE.lng, 'Neiva, Huila');
+  `).run(ADDRESS, ZONE.lat, ZONE.lng, 'Neiva, Huila'));
   cache.close();
 
   dateLunes = proximoDia(1);

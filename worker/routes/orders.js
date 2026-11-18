@@ -94,8 +94,8 @@ async function validateScheduled(db, { pickup_day, items, nowMs, schedule }) {
     .filter(([, qty]) => Number(qty) > 0)
     .map(([flavor_id, qty]) => ({ flavor_id, qty: Number(qty) }));
 
-  if (requestedFlavors.length === 0) {
-    return { ok: false, code: 'no_items', message: 'El pedido no tiene sabores' };
+  if (requestedFlavors.length === 0 && requestedCombos.length === 0) {
+    return { ok: false, code: 'no_items', message: 'El pedido no tiene sabores ni combos' };
   }
 
   const itemsByFlavor = new Map();

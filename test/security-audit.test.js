@@ -42,11 +42,28 @@ async function waitReady(timeoutMs = 60000) {
   // el polling corta de inmediato en vez de quemar el deadline entero.
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (child && (child.exitCode !== null || child.signalCode !== null)) break;
+    if (child && (child.exitCode !== null || child.signalCode !== null)) {
+      throw new Error(
+        `el server del test no arranco (exit=${child.exitCode}) — revisa si el puerto ${PORT} ya esta ocupado`
+      );
+    }
     try {
       const r = await fetch(`${BASE}/api/health`, { signal: AbortSignal.timeout(2000) });
-      if (r.ok) return;
-    } catch {}
+      // El health puede responder OTRO server que ya escuche en este puerto:
+      // en ese caso nuestro child va a morir con EADDRINUSE. Comprobamos que
+      // sigue vivo antes de dar el server por listo.
+      if (r.ok) {
+        await new Promise(r2 => setTimeout(r2, 250));
+        if (child && (child.exitCode !== null || child.signalCode !== null)) {
+          throw new Error(
+            `el puerto ${PORT} ya estaba ocupado por otro proceso: este test usaria el server ajeno`
+          );
+        }
+        return;
+      }
+    } catch (e) {
+      if (e && /puerto/.test(String(e.message))) throw e;
+    }
     await new Promise(r => setTimeout(r, 300));
   }
   const estado = !child ? 'sin child'

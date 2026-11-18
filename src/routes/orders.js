@@ -8,13 +8,16 @@ import { listAdapters, getAdapter } from '../lib/payments/adapter.js';
 import { confirmManualPayment, ManualPaymentError } from '../lib/payments/manual.js';
 import { authMiddleware, requireRole } from '../auth.js';
 import { geocode } from '../lib/geocode.js';
-import { BUSINESS_TZ_OFFSET_MINUTES, weekdayForDate } from '../lib/business-time.js';
+import { pickupCutoffFor, combineDateAndTime, weekdayForDate, BUSINESS_TZ_OFFSET_MINUTES } from '../lib/business-time.js';
 import { deliveryZoneRequirement, evaluateDelivery } from '../lib/delivery-rules.js';
 import { buildDispatch, buildCourierDispatch } from '../lib/whatsapp.js';
 import { commitReservedStock, releaseReservedStock } from '../lib/stock.js';
 import { notifyOrderConfirmed } from '../lib/payments/order-notify.js';
 import { assignCourier, logWspOutcome } from '../lib/dispatch.js';
 import { isPhoneVerified } from '../lib/phone-verification.js';
+
+// Re-export para compatibilidad con src/routes/public.js
+export { pickupCutoffFor, combineDateAndTime, weekdayForDate };
 
 const router = Router();
 
@@ -86,53 +89,14 @@ function rowToOrder(r) {
   };
 }
 
-function combineDateAndTime(dateStr, hhmm) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const [hh, mm] = hhmm.split(':').map(Number);
-  // Date.UTC interpreta los componentes como si fueran UTC; restamos el
-  // offset (negativo) para obtener el epoch del MISMO instante en Colombia:
-  // "15:00" local == 20:00Z. Nota: rw.cutoff_at (release_windows) es solo
-  // informativo — el cutoff que ENFORZA pedidos es este cálculo desde
-  // delivery_schedule (decisión t_f6d7dd48, 2026-10-22).
-  return new Date(Date.UTC(y, m - 1, d, hh, mm, 0)).getTime()
-    - BUSINESS_TZ_OFFSET_MINUTES * 60 * 1000;
-}
 
 function getConfig() {
   return db.prepare('SELECT * FROM config WHERE id = 1').get();
 }
 
-/**
- * Cuanto le queda a una fecha de recogida para aceptar pedidos, en ms.
- *
- * Extraido de validateScheduled() porque el calculo del cutoff es la regla de
- * negocio que el cliente NECESITA conocer para no ofrecer una fecha que el
- * backend va a rechazar. Si esta logica se duplica en el front, las dos copias
- * divergen: el cliente ofrece un dia, el cliente llena el formulario entero y
- * solo al enviar recibe un 400 `past_cutoff` sin explicacion util.
- *
- * Se exporta para que /api/public/ marque cada ventana con `orderable`.
- *
- * @returns {{orderable: boolean, cutoffAt: string|null, reason: string|null}}
- */
-export function pickupCutoffFor(pickup_day, schedule, nowMs = Date.now()) {
-  const dow = weekdayForDate(pickup_day);
-  const matching = schedule.filter(s =>
-    s.day_of_week === dow && (s.mode === 'pickup' || s.mode === 'both') && s.active === 1
-  );
-  if (matching.length === 0) {
-    return { orderable: false, cutoffAt: null, reason: 'no_pickup_schedule' };
-  }
-  const entry = matching[0];
-  const pickupStartMs = combineDateAndTime(pickup_day, entry.start_time);
-  const offset = Number(entry.cutoff_offset_hours) || 0;
-  const cutoffMs = pickupStartMs - offset * 3600 * 1000;
-  return {
-    orderable: nowMs <= cutoffMs,
-    cutoffAt: new Date(cutoffMs).toISOString(),
-    reason: nowMs <= cutoffMs ? null : 'past_cutoff'
-  };
-}
+
+
+
 
 // Ventana abierta + items pedidos + saldo disponible. Es la MISMA regla para
 // recogida y para domicilio: antes solo la recogida validaba ventana y saldo,

@@ -25,6 +25,10 @@ const env = {
   NEXOMOCHIS_DB_PATH: dbPath,
   NEXOMOCHIS_UPLOAD_DIR: join(tmpDir, 'uploads'),
   NEXOMOCHIS_JWT_SECRET: 'e2e-secret-e2e-secret-e2e-secret-e2e',
+  // El vault necesita una clave para poder cifrar credenciales. En el E2E se
+  // usa una clave de pruebas para poder sembrar la API key de Google Maps y
+  // asi verificar el mapa del reparto SIN depender de una key real.
+  NEXOMOCHIS_VAULT_KEY: process.env.NEXOMOCHIS_VAULT_KEY || 'e2e-vault-key-e2e-vault-key-0001',
   ADMIN_EMAIL: 'admin@e2e.test',
   ADMIN_PASSWORD: 'E2eTest123!',
   NEXOMOCHIS_CORS: `http://localhost:${PORT}`,

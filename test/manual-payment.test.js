@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import { openTestDb } from './helpers/db.js';
 import { createHmac } from 'node:crypto';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -32,11 +32,28 @@ async function waitReady(timeoutMs = 60000) {
   // el polling corta de inmediato en vez de quemar el deadline entero.
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (child && (child.exitCode !== null || child.signalCode !== null)) break;
+    if (child && (child.exitCode !== null || child.signalCode !== null)) {
+      throw new Error(
+        `el server del test no arranco (exit=${child.exitCode}) — revisa si el puerto ${PORT} ya esta ocupado`
+      );
+    }
     try {
       const r = await fetch(`${BASE}/api/health`, { signal: AbortSignal.timeout(2000) });
-      if (r.ok) return;
-    } catch {}
+      // El health puede responder OTRO server que ya escuche en este puerto:
+      // en ese caso nuestro child va a morir con EADDRINUSE. Comprobamos que
+      // sigue vivo antes de dar el server por listo.
+      if (r.ok) {
+        await new Promise(r2 => setTimeout(r2, 250));
+        if (child && (child.exitCode !== null || child.signalCode !== null)) {
+          throw new Error(
+            `el puerto ${PORT} ya estaba ocupado por otro proceso: este test usaria el server ajeno`
+          );
+        }
+        return;
+      }
+    } catch (e) {
+      if (e && /puerto/.test(String(e.message))) throw e;
+    }
     await new Promise(r => setTimeout(r, 300));
   }
   const estado = !child ? 'sin child'
@@ -73,7 +90,7 @@ async function webhook(payload, eventId) {
 
 /** Lee la DB del test mientras el server vive (node:sqlite permite multi-conexión). */
 function withDb(fn) {
-  const db = new DatabaseSync(DB_PATH());
+  const db = openTestDb(DB_PATH());
   try { return fn(db); } finally { db.close(); }
 }
 
