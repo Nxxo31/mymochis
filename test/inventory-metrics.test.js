@@ -2,6 +2,7 @@
 // Server en subprocess con DB temporal. Siembra propia (no depende de seed-demo).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { fechaNegocio } from './helpers/business-date.js';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -79,8 +80,9 @@ async function withDb(fn) {
   try { return fn(db); } finally { db.close(); }
 }
 
-// Mañana en zona local, formateada para SQL.
-const dia = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+// Mañana en hora de negocio (America/Bogota) — no en UTC: toISOString() se
+// adelanta un dia despues de las 19:00 Colombia y desincroniza los rangos.
+const dia = () => fechaNegocio(1);
 
 before(async () => {
   tmpDir = mkdtempSync(join(tmpdir(), 'mymochis-inv-'));
@@ -138,7 +140,7 @@ test('d1: order_items se escribe al crear el pedido y /api/inventory refleja sto
 });
 
 test('d3: /api/metrics con rango libre y by_status cuadrado con totals.count', async () => {
-  const d = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  const d = fechaNegocio(2);
   await withDb(db => {
     db.prepare('DELETE FROM order_items').run();
     db.prepare('DELETE FROM payments').run();
@@ -155,7 +157,10 @@ test('d3: /api/metrics con rango libre y by_status cuadrado con totals.count', a
     `).run(`inv-m1-${Date.now()}`, 'C1', '573001111111', d, '{}', '[]', 5000, w.id, d, `inv-m2-${Date.now()}`, 'C2', '573001111112', d, '{}', '[]', 8000, w.id, d);
   });
 
-  const m = await api('GET', `/api/metrics?from=2026-11-01&to=2026-11-30`, { token: adminToken });
+  // Rango con holgura alrededor de la fecha de los pedidos insertados (d).
+  // Nunca hardcodear el mes: un rango fijo queda vacio cuando el calendario
+  // avanza (le paso al 2026-11-30).
+  const m = await api('GET', `/api/metrics?from=${fechaNegocio(-30)}&to=${fechaNegocio(10)}`, { token: adminToken });
   console.log('DEBUG d3 status:', m.status, 'body:', JSON.stringify(m.json));
   assert.equal(m.status, 200);
   assert.ok(m.json.totals, 'tiene totales');

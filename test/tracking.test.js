@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openTestDb, writeTx } from './helpers/db.js';
+import { fechaNegocio, diaSemanaFecha } from './helpers/business-date.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -138,8 +139,11 @@ before(async () => {
     },
   });
 
-  // Horario de reparto de hoy.
-  const hoy = new Date().getDay();
+  // Fecha y dia de semana en hora de negocio — el MISMO reloj que valida el
+  // server. toISOString() es UTC y getDay() es local: mezclarlos hace que la
+  // suite falle de noche (no_delivery_schedule).
+  const hoyISO = fechaNegocio(0);
+  const hoy = diaSemanaFecha(hoyISO);
   const horarios = await api('GET', '/api/delivery-schedule', { token });
   const existente = (horarios.json || []).find((h) => h.day_of_week === hoy);
   const cuerpo = {
@@ -158,13 +162,12 @@ before(async () => {
 
   // Ventana de release abierta para hoy con stock.
   const publico = await api('GET', '/api/public/');
-  const hoyISO = new Date().toISOString().slice(0, 10);
   const ventanas = publico.json?.release_windows || [];
   if (!ventanas.some((w) => w.release_date === hoyISO)) {
     const items = (publico.json?.flavors || []).map((f) => ({ flavor_id: f.id, units_available: 30 }));
     await api('POST', '/api/release-windows', {
       token,
-      body: { release_date: hoyISO, cutoff_at: `${hoyISO} 23:00:00`, status: 'open', notes: 'track test', items },
+      body: { release_date: hoyISO, cutoff_at: `${hoyISO} 23:59:59`, status: 'open', notes: 'track test', items },
     });
   }
 

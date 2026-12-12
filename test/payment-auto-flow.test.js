@@ -8,6 +8,7 @@
 // MYMOCHIS_NO_WORKERS) y el relay a 500ms via MYMOCHIS_OUTBOX_RELAY_INTERVAL_MS.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { fechaNegocioLaboral } from './helpers/business-date.js';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,7 +27,7 @@ const ADMIN_PASSWORD = 'AutoFlowTest123!';
 const MOCK_SECRET = 'autoflow-secret';
 const FLAVOR_ID = 'auto-fresa';
 const QTY = 2;
-const WINDOW_DATE = '2026-12-02';
+const WINDOW_DATE = fechaNegocioLaboral(2); // futura, laborable y en hora de negocio
 
 let child, tmpDir, adminToken, windowId, orderId, orderTotal, paymentId, providerRef;
 

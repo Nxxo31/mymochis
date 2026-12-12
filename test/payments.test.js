@@ -8,6 +8,12 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHmac } from 'node:crypto';
+import { fechaNegocioLaboral } from './helpers/business-date.js';
+
+// Ventana futura en hora de negocio Y dia laborable. La fecha NO se hardcodea:
+// un literal vence (past_cutoff, le paso al 2026-12-01) y el domingo no tiene
+// horario de pickup (no_pickup_schedule).
+const WINDOW_DATE = fechaNegocioLaboral(2);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -92,8 +98,8 @@ async function createTestOrder() {
   const rwRes = await api('POST', '/api/release-windows', {
     token: adminToken,
     body: {
-      release_date: '2026-12-01',
-      cutoff_at: '2026-12-01T09:00:00',
+      release_date: WINDOW_DATE,
+      cutoff_at: `${WINDOW_DATE}T09:00:00`,
       status: 'open',
       items: [{ flavor_id: 'test-pay-fresa', units_available: 100 }],
     },
@@ -107,7 +113,7 @@ async function createTestOrder() {
     id: orderId,
     customer_name: 'Test Customer',
     customer_phone: '+573001234567',
-    pickup_day: '2026-12-01',
+    pickup_day: WINDOW_DATE,
     items: { 'test-pay-fresa': 2 },
     combos: [],
     total: 16000,
@@ -333,7 +339,7 @@ async function createOrderWithMethod(code, label) {
       id: orderId,
       customer_name: 'Test Intent',
       customer_phone: '573213050426',
-      pickup_day: '2026-12-01',
+      pickup_day: WINDOW_DATE,
       items: { 'test-pay-fresa': 1 },
       combos: [],
       total: 8000,
