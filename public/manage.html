@@ -2125,7 +2125,11 @@ function connectLiveEvents() {
 }
 
 function refrescarEquipoReparto() {
-  const pill = document.querySelector('#entregas-tabs .pill.active');
+  // El refactor Filament dividio los subtabs de Entregas en tres grupos:
+  // la pill de Domiciliarios vive en #entregas-tabs-reparto. Con el id viejo
+  // (#entregas-tabs, ya inexistente) este guard hacia early-return SIEMPRE y
+  // el refresco por SSE del equipo de reparto quedo muerto.
+  const pill = document.querySelector('#entregas-tabs-reparto .pill.active');
   if (!pill || pill.dataset.sub !== 'domiciliarios') return;
   const panel = document.getElementById('entregas-domiciliarios');
   if (!panel || panel.contains(document.activeElement)) return;   // esta escribiendo: no se pisa
