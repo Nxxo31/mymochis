@@ -63,14 +63,11 @@ function esRuido(texto: string) {
   return /Failed to load resource|favicon|net::ERR|status of 401|status of 404/i.test(texto);
 }
 
-function proximoSabado() {
-  const d = new Date();
-  d.setUTCHours(12, 0, 0, 0);
-  for (let i = 0; i < 8; i++) {
-    const cand = new Date(d.getTime() + i * 86400000);
-    if (cand.getUTCDay() === 6) return cand.toISOString().slice(0, 10);
-  }
-  throw new Error('no se encontro un sabado');
+// Dia de semana de una fecha YYYY-MM-DD, con el MISMO calculo que usa el
+// backend (weekdayForDate en src/lib/business-time.js: mediodia UTC).
+function weekdayDe(fecha: string) {
+  const [y, m, d] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
 // Identidad del domicillero por proyecto: nunca choca entre proyectos.
@@ -103,6 +100,15 @@ async function entrarAlPortal(page: Page, courier: { email: string; password: st
   await expect(page.locator('#appView')).toBeVisible();
 }
 
+// El refactor Filament agrupo los subtabs de Entregas en cards colapsables:
+// la card "Equipo de reparto" arranca collapsed (card-body con max-height:0),
+// asi que hay que expandirla antes de tocar sus pills.
+async function abrirSubtabReparto(page: Page, sub: 'domiciliarios' | 'tracking') {
+  const card = page.locator('.card.collapsible', { has: page.locator('#entregas-tabs-reparto') });
+  await card.locator('.card-head').click();
+  await page.click(`#entregas-tabs-reparto .pill[data-sub="${sub}"]`);
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ request }) => {
@@ -127,7 +133,15 @@ test.beforeAll(async ({ request }) => {
   expect(login.status).toBe(200);
   adminToken = login.json.token;
 
-  pickupDay = proximoSabado();
+  // El dia del pedido no se asume: "el proximo sabado" puede no tener ventana
+  // ordenable (hoy mismo puede ser sabado con el cutoff ya pasado, o domingo
+  // sin horario de recogida). PROJECT.md 23: nadie ofrece una fecha que el
+  // backend va a rechazar; el test usa la MISMA fuente que el panel, la
+  // primera ventana orderable que declara el server.
+  const pub = await api(request, 'GET', '/api/public');
+  const ordenable = (pub.json?.release_windows || []).find((w: any) => w.orderable === true);
+  expect(ordenable, 'debe existir una ventana orderable en /api/public').toBeTruthy();
+  pickupDay = ordenable.release_date;
 
   // El catalogo y las ventanas de la semana ya vienen sembrados por
   // scripts/seed-demo.mjs (con stock de 30 unidades por sabor). NO se crea
@@ -138,6 +152,7 @@ test.beforeAll(async ({ request }) => {
   const ventana = (ventanas.json || []).find((w: any) => w.release_date === pickupDay);
   expect(ventana, `debe existir una ventana de release para ${pickupDay}`).toBeTruthy();
   expect(ventana.status).toBe('open');
+  expect(ventana.orderable, 'el endpoint admin tambien debe declararla orderable').toBe(true);
 
   await api(request, 'PUT', '/api/delivery-config', {
     token: adminToken,
@@ -155,10 +170,13 @@ test.beforeAll(async ({ request }) => {
 
   // El horario de reparto del dia del pedido (la entrega inmediata exige
   // horario abierto; si ya existe uno, se actualiza en vez de duplicarlo).
+  // El day_of_week sigue al pickupDay elegido: hardcodear el sabado romperia
+  // en cuanto la primera ventana ordenable caiga en otro dia.
+  const pickupDow = weekdayDe(pickupDay);
   const horarios = await api(request, 'GET', '/api/delivery-schedule', { token: adminToken });
-  const existente = (horarios.json || []).find((h: any) => h.day_of_week === 6);
+  const existente = (horarios.json || []).find((h: any) => h.day_of_week === pickupDow);
   const cuerpoHorario = {
-    day_of_week: 6,
+    day_of_week: pickupDow,
     mode: 'both',
     start_time: '12:00',
     end_time: '17:00',
@@ -183,7 +201,7 @@ test('el admin crea el domiciliario en Entregas > Domiciliarios', async ({ page 
 
   await entrarAlPanel(page);
   await page.evaluate(() => (window as any).showSection('entregas'));
-  await page.click('#entregas-tabs .pill[data-sub="domiciliarios"]');
+  await abrirSubtabReparto(page, 'domiciliarios');
   await expect(page.locator('#entregas-domiciliarios')).toHaveClass(/active/);
 
   await page.fill('#cf-name', courier.nombre);
@@ -335,7 +353,7 @@ test('el panel admin se actualiza solo cuando el reparto cambia (SSE)', async ({
 
   await entrarAlPanel(page);
   await page.evaluate(() => (window as any).showSection('entregas'));
-  await page.click('#entregas-tabs .pill[data-sub="domiciliarios"]');
+  await abrirSubtabReparto(page, 'domiciliarios');
 
   const fila = page.locator('#entregas-domiciliarios tbody tr', { hasText: courier.nombre });
   await expect(fila).toBeVisible();

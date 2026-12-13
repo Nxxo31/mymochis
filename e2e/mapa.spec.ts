@@ -152,6 +152,15 @@ async function entrarAlPanel(page: Page) {
   await page.waitForSelector('.app.visible');
 }
 
+// El refactor Filament agrupo los subtabs de Entregas en cards colapsables:
+// la card "Equipo de reparto" arranca collapsed (card-body con max-height:0),
+// asi que hay que expandirla antes de tocar la pill de Tracking.
+async function abrirTracking(page: Page) {
+  const card = page.locator('.card.collapsible', { has: page.locator('#entregas-tabs-reparto') });
+  await card.locator('.card-head').click();
+  await page.click('#entregas-tabs-reparto .pill[data-sub="tracking"]');
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ request }) => {
@@ -367,7 +376,7 @@ test('el admin ve el tracking con los repartos activos y los domicitarios', asyn
   await conMapsStub(page);
   await entrarAlPanel(page);
   await page.evaluate(() => (window as any).showSection('entregas'));
-  await page.click('#entregas-tabs .pill[data-sub="tracking"]');
+  await abrirTracking(page);
 
   // El panel lista el pedido activo.
   await expect(page.locator('#entregas-tracking')).toContainText('Cliente Mapa Demo');
@@ -386,7 +395,7 @@ test('el mapa del admin es de solo lectura: el clic no mueve el pin central', as
   await conMapsStub(page);
   await entrarAlPanel(page);
   await page.evaluate(() => (window as any).showSection('entregas'));
-  await page.click('#entregas-tabs .pill[data-sub="tracking"]');
+  await abrirTracking(page);
   await esperarMapa(page);
 
   const antes = await leerMapa(page);
