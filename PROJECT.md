@@ -3438,3 +3438,45 @@ proyectos: comparten la misma DB. Un spec que crea domicILIarios o pedidos
 pisa la carga de los de `reparto.spec.ts` y rompe sus aserciones. Por eso
 `e2e/mapa.spec.ts` levanta SU PROPIO server (puerto y DB temporales por
 proyecto, 4221/4222/4223) y no toca el estado compartido.
+
+
+## 35.10 Verificacion e2e completa y fixes de ordenabilidad (2026-12-13)
+
+### Que se verifico
+
+- Suite e2e completa: **96/96 verde** (3 viewports, 9.1 min), suite unitaria
+  **180/180**. Es la primera corrida e2e completa verde desde el refactor
+  admin (35.8) y el checkout de landing.
+- Verificacion de la doctrina 23 a nivel API: `GET /api/release-windows`
+  publica `orderable` / `not_orderable_reason` (domingo `no_pickup_schedule`,
+  resto orderable), misma `pickupCutoffFor` de la validacion.
+
+### Bugs encontrados por el e2e (y como quedaron)
+
+1. **Modal de pedido manual ofrecia fechas rechazables (producto, 23).**
+   `loadAll()` filtraba solo `status === 'open'`: ofrecia el domingo sin
+   horario de pickup y el POST moria con 400 despues de llenar todo el
+   formulario. Ahora el endpoint admin publica `orderable` con la misma
+   `pickupCutoffFor` de la validacion y el modal filtra `orderable !== false`.
+2. **Refresco SSE del equipo de reparto muerto (producto, regresion 35.8).**
+   `refrescarEquipoReparto()` consultaba `#entregas-tabs`, id que el refactor
+   Filament elimino: early-return SIEMPRE, la cola de domiciliarios no se
+   actualizaba en vivo con `dispatch.assigned`/`dispatch.status`. Ahora apunta
+   a `#entregas-tabs-reparto`.
+3. **Fixtures e2e dependientes de la fecha (tests).** `reparto.spec` asumia
+   "el proximo sabado" y rompia cuando hoy era sabado con cutoff vencido o
+   domingo sin horario; ahora `pickup_day` sale de la primera ventana
+   orderable de `/api/public` y el `day_of_week` del horario sigue a esa fecha
+   (UTC, igual que `weekdayForDate`). Selectores `#entregas-tabs` ->
+   `#entregas-tabs-reparto` + expansion de la card collapsible.
+4. **`seed-delivery-demo.mjs` mezclaba UTC con hora local (seed).**
+   `toISOString()` (fecha UTC) contra `getDay()` (dia local): en la franja
+   19:00-00:00 Colombia el sabado local cae en domingo UTC y el POST moria con
+   `no_delivery_schedule`. Ahora el dia lo declara el server (primera ventana
+   orderable) y el dow se calcula con el criterio UTC del backend.
+
+### Estado
+
+- Commits: `9f2c647` (orderable en el panel), `5c51790` (SSE reparto),
+  `c2f5461` (e2e reparto/mapa), `daa37db` (seed-delivery).
+- Pendiente: deploy OCI (recursos del operador: OCI, dominio, R2, SSH).
