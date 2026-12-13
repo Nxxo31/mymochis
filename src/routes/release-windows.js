@@ -1,10 +1,28 @@
 ﻿import { Router } from 'express';
 import { db } from '../db.js';
 import { authMiddleware, requireRole, verifyJwt } from '../auth.js';
+import { pickupCutoffFor } from '../lib/business-time.js';
 
 const router = Router();
 
 const VALID_STATUS = ['draft', 'open', 'closed', 'completed'];
+
+// El panel (y los e2e) necesitan el mismo contrato que /api/public: orderable
+// + not_orderable_reason. Se computa con la MISMA funcion (pickupCutoffFor)
+// que usa la validacion de POST /api/orders, de modo que no existan dos copias
+// de la regla que puedan divergir. Sin este campo el modal de pedido manual
+// del panel ofrece fechas que el backend rechaza con 400 (no_pickup_schedule /
+// past_cutoff) despues de que el operador lleno todo el formulario (PROJECT.md 23).
+function enrichOrderable(w) {
+  const schedule = db.prepare('SELECT * FROM delivery_schedule WHERE active = 1').all();
+  const cutoff = pickupCutoffFor(w.release_date, schedule);
+  return {
+    ...w,
+    orderable: w.status === 'open' && cutoff.orderable,
+    cutoff_computed_at: cutoff.cutoffAt,
+    not_orderable_reason: w.status !== 'open' ? 'window_not_open' : cutoff.reason,
+  };
+}
 
 function rowToWindow(r) {
   if (!r) return null;
@@ -41,7 +59,7 @@ router.get('/', optionalAuth, (req, res) => {
   const sql = includeAll
     ? 'SELECT * FROM release_windows ORDER BY release_date DESC, id DESC'
     : `SELECT * FROM release_windows WHERE status IN ('open','closed','completed') ORDER BY release_date DESC, id DESC`;
-  const rows = db.prepare(sql).all().map(rowToWindow);
+  const rows = db.prepare(sql).all().map(rowToWindow).map(enrichOrderable);
   res.json(rows);
 });
 

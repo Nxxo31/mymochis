@@ -2179,7 +2179,13 @@ async function loadAll() {
     _social = social;
     _config = config;
     _metrics = metrics;
-    _openWindows = (windows || []).filter(w => w.status === 'open');
+    // Solo ventanas que el backend va a aceptar: 'open' + horario de recogida
+    // vigente. orderable lo publica GET /api/release-windows con la MISMA
+    // pickupCutoffFor de la validacion, asi que nunca se ofrece una fecha que
+    // el POST rechazaria con 400 (no_pickup_schedule / past_cutoff) despues de
+    // llenar el formulario (PROJECT.md 23). El !== false degrada con gracia si
+    // el flag no viene (build vieja del worker).
+    _openWindows = (windows || []).filter(w => w.status === 'open' && w.orderable !== false);
     _recipients = (recipients && recipients.recipients) || [];
     _users = (users && users.users) || [];
     // GET /api/payment-methods devuelve un array plano, no {methods: [...]}.
