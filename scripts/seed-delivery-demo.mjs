@@ -44,10 +44,15 @@ async function api(method, path, { token, body } = {}) {
   return json;
 }
 
-function proximoDiaEntregable() {
-  // El reparto inmediato exige una release_window ABIERTA para HOY.
-  // Se usa la fecha de hoy y se verifica contra el catalogo publico.
-  return new Date().toISOString().slice(0, 10);
+// El dia del pedido lo declara el server (PROJECT.md 23): la primera ventana
+// orderable de /api/public ya garantiza horario de pickup y cutoff vigente.
+// Antes este seed mezclaba fecha UTC (toISOString) con dia de semana local
+// (getDay()): en la franja 19:00-00:00 de Colombia el sabado local cae en
+// domingo UTC y el POST moria con no_delivery_schedule.
+function diaSemanaBackend(fecha) {
+  // MISMO calculo que weekdayForDate en src/lib/business-time.js (UTC).
+  const [y, m, d] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
 async function main() {
@@ -74,8 +79,18 @@ async function main() {
   });
   console.log('[seed-delivery] domicilio inmediato: ON');
 
-  // 2) Horario de reparto para HOY (dia de la semana de hoy).
-  const dow = new Date().getDay();
+  // 2) El dia del pedido lo declara el server: la primera ventana orderable.
+  const publico = await api('GET', '/api/public/');
+  const ordenable = (publico.release_windows || []).find((w) => w.orderable === true);
+  if (!ordenable) {
+    throw new Error('no hay ventanas orderables en /api/public: corre seed-demo.mjs primero');
+  }
+  const hoy = ordenable.release_date;
+  const dow = diaSemanaBackend(hoy);
+  console.log(`[seed-delivery] dia del pedido (server): ${hoy} (dow ${dow})`);
+
+  // 3) Horario de reparto para el dia del pedido (el reparto inmediato lo
+  //    exige y debe cubrir el mismo dow que valida el backend).
   const horarios = await api('GET', '/api/delivery-schedule', { token });
   const existente = (horarios || []).find((h) => h.day_of_week === dow);
   const cuerpo = {
@@ -93,10 +108,8 @@ async function main() {
   }
   console.log(`[seed-delivery] horario de reparto: dia ${dow} 08:00-20:00`);
 
-  // 3) Ventana de release ABIERTA para hoy (el pedido la necesita).
-  const publico = await api('GET', '/api/public/');
+  // 4) Ventana de release ABIERTA para el dia elegido (el pedido la necesita).
   const ventanas = publico.release_windows || [];
-  const hoy = proximoDiaEntregable();
   let ventana = ventanas.find((w) => w.release_date === hoy);
   if (!ventana) {
     // Se crea con los items del catalogo para que el pedido tenga stock.
