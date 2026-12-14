@@ -3480,3 +3480,58 @@ proyecto, 4221/4222/4223) y no toca el estado compartido.
 - Commits: `9f2c647` (orderable en el panel), `5c51790` (SSE reparto),
   `c2f5461` (e2e reparto/mapa), `daa37db` (seed-delivery).
 - Pendiente: deploy OCI (recursos del operador: OCI, dominio, R2, SSH).
+
+### 35.12 Reorganización UX/UI del panel admin (2026-12-14)
+
+Petición del operador: «ordena todos los servicios y apartados del panel
+admin — no hay orden ni cohesión en UX y UI». Diagnóstico sobre el código,
+no de memoria:
+
+**Hallazgos**
+
+1. **Secciones fantasma.** El DOM tenía 15 `<section>` y el nav solo 12
+   entradas: `social` (Redes sociales) era **inalcanzable** — cero
+   `showSection('social')` en todo el archivo —; `pagos` (Métodos de pago)
+   tenía render y shell pero sin entrada (un comentario interno de 2026-10-20
+   afirmaba que «tiene entrada propia en el nav»: falso); `cobros` (Cobros y
+   caja, el panel de plata) solo se abría desde un botón enterrado en Pedidos.
+2. **CRUD duplicado.** Métodos de pago existía DOS veces: como card collapsed
+   dentro de Entregas (`#entregas-pagos`) y como sección fantasma `pagos`
+   (`#pagos-panels`, id distinto precisamente por esa colisión). La rama
+   `entregasSub('pagos')` era inalcanzable: ninguna pill traía ese `data-sub`.
+3. **Orden invertido.** En Entregas, la configuración iba antes que la
+   operación: el board EN VIVO del equipo de reparto (SSE, tracking) era el
+   último grupo y estaba colapsado.
+4. **Títulos duplicados en Producción.** «Receta del lote» y «Lote, margen y
+   mercado» aparecían dos veces (card-head + h3 interno).
+5. **Grupos sin criterio.** «General» contenía Pedidos (la operación núcleo);
+   Análisis vivía en «Operación»; el tour enseñaba en un orden que no
+   coincidía con ningún agrupamiento.
+
+**Diseño aplicado** (principios: todo alcanzable desde el nav; operación
+antes que configuración; un solo lugar por concepto; ciclo del negocio como
+orden de lectura):
+
+- **Panel** — entrada suelta arriba (patrón Filament), sin grupo.
+- **Operación diaria**: Pedidos → Cobros y caja → Producción → Entregas →
+  Análisis (ciclo: recibir → cobrar → producir → repartir → analizar).
+- **Catálogo**: Productos, Combos, Promos, Redes sociales.
+- **Ajustes**: Métodos de pago, Números de pedido, Credenciales, Usuarios,
+  Configuración.
+
+Cambios: nav reconstruido (15 entradas ↔ 15 secciones, 1:1 verificado);
+«Cobros y caja», «Métodos de pago» y «Redes sociales» promovidos a nav; card
+duplicada de métodos de pago eliminada de Entregas; Entregas reordenada
+(Equipo de reparto primero, colapsado igual que antes para no romper e2e);
+page-head propio para la sección pagos; títulos duplicados de Producción
+eliminados; TOUR_STEPS realineado (7 pasos, incluye Cobros y caja); los tres
+refresh post-CRUD de métodos de pago redirigidos de `entregasPagos()`
+(contenedor eliminado) a `render.pagos()`; rama muerta `entregasSub('pagos')`
+eliminada. IDs de datos intactos (`#entregas-tabs-reparto`,
+`#entregas-domiciliarios`, `#entregas-tracking`, `#order-modal`, etc.) — los
+96 tests e2e dependen de ellos.
+
+**Verificación**: estática (15↔15 sin huérfanos, `node --check` de los 2
+bloques `<script>`, balance de divs en las 4 secciones editadas, los 7
+selectores del tour existen) + suite unitaria 180/180 + e2e 96/96 (corrida
+2026-12-14 posterior al cambio).
