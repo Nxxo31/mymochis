@@ -1238,36 +1238,38 @@ body.app-on .bg-mochis { display: none; }
         <span>Mochi's Land</span>
       </div>
 
-      <div class="nav-group">
-        <div class="nav-group-header">
-          <span>General</span>
-          <button class="nav-group-toggle" aria-expanded="true" aria-controls="nav-general">−</button>
-        </div>
-        <div class="nav-group-content" id="nav-general">
-          <div class="nav-item active" data-section="dashboard">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            Panel
-          </div>
-          <div class="nav-item" data-section="orders">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-            Pedidos
-          </div>
-        </div>
+      <!-- IA del panel (reorganizada 2026-12-14): el Panel es la entrada;
+           Operación diaria sigue el ciclo del negocio (pedidos -> cobros ->
+           produccion -> entregas -> analisis); Catálogo reúne lo que se
+           publica; Ajustes reúne la configuración de una sola vez. Las 15
+           secciones del DOM son alcanzables desde aquí: social, pagos y
+           cobros eran secciones fantasma sin entrada (ver §35.12). -->
+      <div class="nav-item active" data-section="dashboard" style="margin-top:4px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Panel
       </div>
 
       <div class="nav-group">
         <div class="nav-group-header">
-          <span>Operación</span>
+          <span>Operación diaria</span>
           <button class="nav-group-toggle" aria-expanded="true" aria-controls="nav-operacion">−</button>
         </div>
         <div class="nav-group-content" id="nav-operacion">
-          <div class="nav-item" data-section="entregas">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-            Entregas
+          <div class="nav-item" data-section="orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            Pedidos
+          </div>
+          <div class="nav-item" data-section="cobros">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            Cobros y caja
           </div>
           <div class="nav-item" data-section="produccion">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7"/><rect x="2" y="12" width="8" height="7"/><rect x="14" y="12" width="8" height="7"/><line x1="6" y1="19" x2="6" y2="23"/><line x1="18" y1="19" x2="18" y2="23"/></svg>
             Producción
+          </div>
+          <div class="nav-item" data-section="entregas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            Entregas
           </div>
           <div class="nav-item" data-section="analisis">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
@@ -1294,15 +1296,23 @@ body.app-on .bg-mochis { display: none; }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             Promos
           </div>
+          <div class="nav-item" data-section="social">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Redes sociales
+          </div>
         </div>
       </div>
 
       <div class="nav-group">
         <div class="nav-group-header">
-          <span>Sistema</span>
+          <span>Ajustes</span>
           <button class="nav-group-toggle" aria-expanded="false" aria-controls="nav-sistema">+</button>
         </div>
         <div class="nav-group-content collapsed" id="nav-sistema">
+          <div class="nav-item" data-section="pagos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Métodos de pago
+          </div>
           <div class="nav-item" data-section="recipients">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
             Números de pedido
@@ -1628,11 +1638,27 @@ body.app-on .bg-mochis { display: none; }
           <div class="page-head">
             <div>
               <h1>Entregas</h1>
-              <div class="sub">Inmediato, horarios, ventanas de salida y métodos de pago</div>
+              <div class="sub">Equipo de reparto en vivo, domicilio inmediato y horarios de recogida</div>
             </div>
           </div>
 
-          <!-- Grupo 1: Configuración de domicilio inmediato (principal) -->
+          <!-- Grupo 1: Operación de reparto (lo que se mira a diario, en vivo) -->
+          <div class="card collapsible collapsed" style="margin-bottom:16px">
+            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+              <h3>👥 Equipo de reparto</h3>
+              <span class="sub">Domiciliarios y tracking de entregas</span>
+            </div>
+            <div class="card-body">
+              <div class="subtabs" id="entregas-tabs-reparto">
+                <button class="pill active" data-sub="domiciliarios">Domiciliarios</button>
+                <button class="pill" data-sub="tracking">Tracking</button>
+              </div>
+              <div id="entregas-domiciliarios" class="subtab-panel active"></div>
+              <div id="entregas-tracking" class="subtab-panel"></div>
+            </div>
+          </div>
+
+          <!-- Grupo 2: Configuración de domicilio inmediato -->
           <div class="card collapsible" style="margin-bottom:16px">
             <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
               <h3>🚚 Domicilio inmediato</h3>
@@ -1648,7 +1674,10 @@ body.app-on .bg-mochis { display: none; }
             </div>
           </div>
 
-          <!-- Grupo 2: Horarios y ventanas (configuración de tiempo) -->
+          <!-- Grupo 3: Horarios y ventanas (configuración de tiempo).
+               Métodos de pago ya NO vive aquí: tiene sección propia
+               "Métodos de pago" en Ajustes (antes existía dos veces:
+               esta card y la sección pagos, inalcanzable). -->
           <div class="card collapsible collapsed" style="margin-bottom:16px">
             <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
               <h3>🕐 Horarios y ventanas</h3>
@@ -1663,37 +1692,16 @@ body.app-on .bg-mochis { display: none; }
               <div id="entregas-ventanas" class="subtab-panel"></div>
             </div>
           </div>
-
-          <!-- Grupo 3: Métodos de pago -->
-          <div class="card collapsible collapsed" style="margin-bottom:16px">
-            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
-              <h3>💳 Métodos de pago</h3>
-              <span class="sub">Configuración de pasarelas y cobro manual</span>
-            </div>
-            <div class="card-body">
-              <div id="entregas-pagos" class="subtab-panel active"></div>
-            </div>
-          </div>
-
-          <!-- Grupo 4: Operación de reparto -->
-          <div class="card collapsible collapsed" style="margin-bottom:16px">
-            <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
-              <h3>👥 Equipo de reparto</h3>
-              <span class="sub">Domiciliarios y tracking de entregas</span>
-            </div>
-            <div class="card-body">
-              <div class="subtabs" id="entregas-tabs-reparto">
-                <button class="pill active" data-sub="domiciliarios">Domiciliarios</button>
-                <button class="pill" data-sub="tracking">Tracking</button>
-              </div>
-              <div id="entregas-domiciliarios" class="subtab-panel active"></div>
-              <div id="entregas-tracking" class="subtab-panel"></div>
-            </div>
-          </div>
         </section>
 
     <!-- ============== PAGOS ============== -->
     <section id="section-pagos" class="section">
+      <div class="page-head">
+        <div>
+          <h1>Métodos de pago</h1>
+          <div class="sub">Canales que aceptas, cuentas de destino y orden en el checkout</div>
+        </div>
+      </div>
       <div id="pagos-body"></div>
     </section>
 
@@ -1816,7 +1824,6 @@ body.app-on .bg-mochis { display: none; }
               </div>
               <div class="card-body">
                 <div class="prod-toolbar">
-                  <h3>Receta del lote</h3>
                   <button class="btn btn-sm" onclick="applySuggestedPrices()">Aplicar precio sugerido al catálogo</button>
                 </div>
                 <div class="table-wrap" style="max-height:320px;overflow:auto">
@@ -1854,7 +1861,6 @@ body.app-on .bg-mochis { display: none; }
               <div class="card-body">
                 <div style="display:grid;gap:16px">
                   <div class="card">
-                    <h3>Lote, margen y mercado</h3>
                     <div class="form-group"><label>Unidades por lote</label><input type="number" id="prod-units" value="50" min="1" step="1"></div>
                     <div class="form-group"><label>Margen objetivo (%)</label><input type="number" id="prod-target" value="70" min="1" max="99" step="1"></div>
                     <div class="form-group"><label>Referencia de mercado por unidad (COP)</label><input type="number" id="prod-market" value="0" min="0" step="500"><div class="hint">Precio promedio que ves en el mercado. Opcional.</div></div>
@@ -3223,7 +3229,6 @@ render.entregasSub = function(sub) {
   else if (sub === 'dias-gratis') render.entregasDiasGratis();
   else if (sub === 'horarios') render.entregasHorarios();
   else if (sub === 'ventanas') render.entregasVentanas();
-  else if (sub === 'pagos') render.entregasPagos();
   else if (sub === 'domiciliarios') render.entregasDomiciliarios();
   else if (sub === 'tracking') render.entregasTracking();
 };
@@ -4397,9 +4402,10 @@ window.syncIgNow = async function () {
 // ============ TOUR DE BIENVENIDA (primera sesión del admin) ============
 const TOUR_STEPS = [
   { sel: '#kpi-today-count', title: '¡Bienvenido a tu panel!', text: 'Aquí ves las ventas de hoy, de la semana y el stock retenido por pedidos que aún no pagaron. Es tu foto del negocio en 5 segundos.' },
-  { sel: '#sidebar .nav-item[data-section="orders"]', title: 'Pedidos y cobros', text: 'Toda la vida del negocio en un solo lado: cada pedido con su botón Cobrar (confirmás que el plata llegó), cambio de estado, y la caja completa con el botón Cobros y caja.' },
+  { sel: '#sidebar .nav-item[data-section="orders"]', title: 'Pedidos', text: 'Toda la vida del negocio en un solo lado: cada pedido con su botón Cobrar (confirmás que el plata llegó) y cambio de estado.' },
+  { sel: '#sidebar .nav-item[data-section="cobros"]', title: 'Cobros y caja', text: 'Tu plata en un solo lugar: cuánto entró hoy y este mes, los pagos sin confirmar y el estado contable.' },
   { sel: '#sidebar .nav-item[data-section="flavors"]', title: 'Catálogo: tus productos', text: 'Creá productos — mochis, malteadas, lo que quieras vender — subí sus fotos y elegí cuál se ve en la portada de la página (chip Portada).' },
-  { sel: '#sidebar .nav-item[data-section="entregas"]', title: 'Entregas y pagos', text: 'Horarios de recogida, ventanas de la semana, domicilio con precio por distancia (estilo DiDi) y los métodos de pago que aceptás: Nequi, cuentas de banco y más.' },
+  { sel: '#sidebar .nav-item[data-section="entregas"]', title: 'Entregas', text: 'Tu equipo de reparto en vivo con tracking, el domicilio con precio por distancia (estilo DiDi) y los horarios y ventanas de la semana.' },
   { sel: '#sidebar .nav-item[data-section="produccion"]', title: 'Producción y ganancias', text: 'Anotá tus insumos y su costo: el panel calcula cuánto te cuesta cada unidad, qué precio cobrar para cumplir tu margen, y lo contrasta con tus ventas reales.' },
   { sel: '#sidebar .nav-item[data-section="creds"]', title: 'Conectá Instagram y tus llaves', text: 'Guardá el token de Instagram y la galería de la página se llena sola con lo que publiques. También van aquí las llaves de tus pasarelas de pago — cifradas: ni se vuelven a mostrar.' },
 ];
@@ -4539,13 +4545,15 @@ render.credsAudit = async function() {
   } catch (e) { toast('Error: ' + e.message, 'error'); }
 };
 
-// Sección propia "Métodos de pago" (2026-10-20). El CRUD ya existía como
-// subpestaña de Entregas pero era invisible: el admin no lo encontraba. Ahora
-// tiene entrada propia en el nav y esta sección lo monta.
+// Sección propia "Métodos de pago". Nació como subpestaña de Entregas (invisible
+// para el admin), luego quedó como sección fantasma sin entrada en el nav
+// (2026-10-20), y desde la reorganización del panel (2026-12-14, §35.12) tiene
+// entrada propia en el grupo Ajustes: es el ÚNICO lugar con el CRUD. La card
+// duplicada de Entregas se eliminó; el refresh tras el CRUD va a render.pagos().
 //
-// NOTA: la sección usa el id "pagos-panels" (NO "entregas-pagos"). Con el mismo
-// id quedaban dos elementos en el DOM y getElementById devolvía el de Entregas,
-// que está oculto: la sección salía en blanco aunque el render generara 9 KB de HTML.
+// NOTA: la sección usa el id "pagos-panels". El viejo contenedor "entregas-pagos"
+// ya no existe en el DOM; el default del argumento queda por defensa pero no
+// debe usarse.
 render.pagos = async function() {
   const el = document.getElementById('pagos-body');
   if (!el) return;
@@ -4667,7 +4675,7 @@ window.openPaymentModal = function(m) {
       else await api('/payment-methods', { method: 'POST', body: JSON.stringify(body) });
       toast('Método guardado', 'success');
       closeModal();
-      render.entregasPagos();
+      render.pagos();
     } catch (err) { toast('Error: ' + err.message, 'error'); }
   };
 };
@@ -4677,7 +4685,7 @@ window.deletePayment = async function(id) {
   try {
     await api(`/payment-methods/${id}`, { method: 'DELETE' });
     toast('Método eliminado', 'success');
-    render.entregasPagos();
+    render.pagos();
   } catch (e) { toast('Error: ' + e.message, 'error'); }
 };
 
@@ -4712,7 +4720,7 @@ window.openPayoutModal = function(methodId, p) {
         if (tog) tog.textContent = tog.textContent.replace('▾', '▸');
         await togglePayouts(methodId);
       } else {
-        render.entregasPagos();
+        render.pagos();
       }
     } catch (err) { toast('Error: ' + err.message, 'error'); }
   };
