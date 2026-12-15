@@ -1238,15 +1238,25 @@ body.app-on .bg-mochis { display: none; }
         <span>Mochi's Land</span>
       </div>
 
-      <!-- IA del panel (reorganizada 2026-12-14): el Panel es la entrada;
-           Operación diaria sigue el ciclo del negocio (pedidos -> cobros ->
-           produccion -> entregas -> analisis); Catálogo reúne lo que se
-           publica; Ajustes reúne la configuración de una sola vez. Las 15
-           secciones del DOM son alcanzables desde aquí: social, pagos y
-           cobros eran secciones fantasma sin entrada (ver §35.12). -->
-      <div class="nav-item active" data-section="dashboard" style="margin-top:4px">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        Panel
+      <!-- IA del panel (reorganizada 2026-12-14, refinada 2026-12-15):
+           Dashboard & Análisis juntos (ver/analizar); Operación diaria = ciclo
+           pedido→cobro→entrega; Producción & Catálogo = lo que se produce y vende;
+           Ajustes = configuración transversal. Las 15 secciones 1:1 con el DOM. -->
+      <div class="nav-group">
+        <div class="nav-group-header">
+          <span>Dashboard &amp; Análisis</span>
+          <button class="nav-group-toggle" aria-expanded="true" aria-controls="nav-dash">−</button>
+        </div>
+        <div class="nav-group-content" id="nav-dash">
+          <div class="nav-item active" data-section="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Panel
+          </div>
+          <div class="nav-item" data-section="analisis">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+            Análisis
+          </div>
+        </div>
       </div>
 
       <div class="nav-group">
@@ -1263,27 +1273,23 @@ body.app-on .bg-mochis { display: none; }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
             Cobros y caja
           </div>
-          <div class="nav-item" data-section="produccion">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7"/><rect x="2" y="12" width="8" height="7"/><rect x="14" y="12" width="8" height="7"/><line x1="6" y1="19" x2="6" y2="23"/><line x1="18" y1="19" x2="18" y2="23"/></svg>
-            Producción
-          </div>
           <div class="nav-item" data-section="entregas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             Entregas
-          </div>
-          <div class="nav-item" data-section="analisis">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
-            Análisis
           </div>
         </div>
       </div>
 
       <div class="nav-group">
         <div class="nav-group-header">
-          <span>Catálogo</span>
-          <button class="nav-group-toggle" aria-expanded="true" aria-controls="nav-catalogo">−</button>
+          <span>Producción &amp; Catálogo</span>
+          <button class="nav-group-toggle" aria-expanded="true" aria-controls="nav-prodc">−</button>
         </div>
-        <div class="nav-group-content" id="nav-catalogo">
+        <div class="nav-group-content" id="nav-prodc">
+          <div class="nav-item" data-section="produccion">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7"/><rect x="2" y="12" width="8" height="7"/><rect x="14" y="12" width="8" height="7"/><line x1="6" y1="19" x2="6" y2="23"/><line x1="18" y1="19" x2="18" y2="23"/></svg>
+            Producción
+          </div>
           <div class="nav-item" data-section="flavors">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 010 20"/></svg>
             Productos
@@ -1326,7 +1332,7 @@ body.app-on .bg-mochis { display: none; }
             Usuarios
           </div>
           <div class="nav-item" data-section="config">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l-.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
             Configuración
           </div>
         </div>
@@ -1520,61 +1526,7 @@ body.app-on .bg-mochis { display: none; }
         </div>
       </div>
 
-      <div class="cat-layout">
-        <div class="cat-main">
-          <div class="card">
-            <div class="card-head">
-              <h3>📤 Imágenes</h3>
-              <div class="category-pick" id="flavor-upload-cats">
-                <button class="chip active" data-cat="flavor">Producto</button>
-                <button class="chip" data-cat="combo">Combo</button>
-                <button class="chip" data-cat="social">Redes</button>
-                <button class="chip" data-cat="hero">Portada</button>
-                <button class="chip" data-cat="general">Otros</button>
-              </div>
-            </div>
-
-            <div class="cat-block">
-              <div class="drop-zone" id="flavor-drop">
-                <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h7A1.5 1.5 0 0 1 19 10v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 17z"/></svg></div>
-                <div class="dz-text">
-                  <div class="label">Arrastra imágenes aquí o hacé clic</div>
-                  <div class="hint">La categoría de arriba decide a qué van · JPG, PNG, WebP, GIF, AVIF · MP4, WebM, MOV · PDF · máx 25MB c/u · 8 archivos</div>
-                </div>
-                <div class="progress"><div class="bar"></div></div>
-                <input type="file" id="flavor-file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,application/pdf" multiple hidden>
-              </div>
-              <div class="upload-gallery" id="flavor-gallery"></div>
-            </div>
-
-            <div class="cat-block">
-              <h4>🖼 Portada de la página</h4>
-              <div class="sub">Subí imágenes con la categoría <strong>Portada</strong> y elegí cuál se muestra en el primer bloque de la landing.</div>
-              <div class="galeria-grid" id="galeria-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px"></div>
-              <div id="galeria-hint" class="sub" style="margin-top:8px"></div>
-            </div>
-          </div>
-        </div>
-
-        <aside class="cat-side">
-          <div class="card">
-            <h3>Resumen</h3>
-            <div class="mini-stats" id="cat-stats"></div>
-          </div>
-          <div class="card">
-            <details class="cat-help">
-              <summary>Cómo se usa</summary>
-              <ul class="tips">
-                <li><strong>Primero las fotos</strong>, después el producto: cada imagen con categoría <strong>Producto</strong> entra a la galería de arriba.</li>
-                <li>Un producto sin foto igual se muestra, pero con el punto de color.</li>
-                <li>La <strong>Portada</strong> es la primera imagen que ve el cliente en la landing.</li>
-                <li>Los <strong>combos</strong> se arman en su propia pestaña y heredan la foto del sabor que los compone.</li>
-              </ul>
-            </details>
-          </div>
-        </aside>
-      </div>
-
+      <!-- 1. CATÁLOGO: grid principal + toolbar (lo que se gestiona a diario) -->
       <div class="cat-toolbar">
         <h3>Catálogo</h3>
         <div class="cat-filters">
@@ -1588,6 +1540,58 @@ body.app-on .bg-mochis { display: none; }
         </div>
       </div>
       <div class="grid grid-3" id="flavors-grid"></div>
+
+      <!-- 2. RESUMEN RÁPIDO (inline, no columna lateral) -->
+      <div class="grid grid-3" id="cat-stats" style="margin:16px 0 8px"></div>
+
+      <!-- 3. GESTIÓN DE IMÁGENES (colapsable, uso ocasional) -->
+      <div class="card collapsible collapsed" style="margin-top:16px">
+        <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+          <h3>📤 Gestión de imágenes</h3>
+          <span class="sub">Subí fotos, elegí categoría (Producto/Combo/Redes/Portada/Otros) y definí la portada de la landing</span>
+        </div>
+        <div class="card-body">
+          <div class="category-pick" id="flavor-upload-cats">
+            <button class="chip active" data-cat="flavor">Producto</button>
+            <button class="chip" data-cat="combo">Combo</button>
+            <button class="chip" data-cat="social">Redes</button>
+            <button class="chip" data-cat="hero">Portada</button>
+            <button class="chip" data-cat="general">Otros</button>
+          </div>
+          <div class="drop-zone" id="flavor-drop">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h7A1.5 1.5 0 0 1 19 10v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 17z"/></svg></div>
+            <div class="dz-text">
+              <div class="label">Arrastra imágenes aquí o hacé clic</div>
+              <div class="hint">La categoría de arriba decide a qué van · JPG, PNG, WebP, GIF, AVIF · MP4, WebM, MOV · PDF · máx 25MB c/u · 8 archivos</div>
+            </div>
+            <div class="progress"><div class="bar"></div></div>
+            <input type="file" id="flavor-file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,application/pdf" multiple hidden>
+          </div>
+          <div class="upload-gallery" id="flavor-gallery"></div>
+
+          <div style="margin-top:16px; padding-top:16px; border-top:1px dashed var(--line)">
+            <h4>🖼 Portada de la página</h4>
+            <div class="sub">Subí imágenes con la categoría <strong>Portada</strong> y elegí cuál se muestra en el primer bloque de la landing.</div>
+            <div class="galeria-grid" id="galeria-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px"></div>
+            <div id="galeria-hint" class="sub" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. AYUDA (colapsable, al final) -->
+      <div class="card collapsible collapsed" style="margin-top:16px">
+        <div class="card-head" onclick="this.parentElement.classList.toggle('collapsed')" style="cursor:pointer">
+          <h3>❓ Cómo se usa</h3>
+        </div>
+        <div class="card-body">
+          <ul class="tips">
+            <li><strong>Primero las fotos</strong>, después el producto: cada imagen con categoría <strong>Producto</strong> entra a la galería de arriba.</li>
+            <li>Un producto sin foto igual se muestra, pero con el punto de color.</li>
+            <li>La <strong>Portada</strong> es la primera imagen que ve el cliente en la landing.</li>
+            <li>Los <strong>combos</strong> se arman en su propia pestaña y heredan la foto del sabor que los compone.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <!-- ============== COMBOS ============== -->
@@ -2123,6 +2127,16 @@ function connectLiveEvents() {
   }
   ['dispatch.assigned', 'dispatch.status', 'dispatch.cod'].forEach((tipo) => {
     _liveEvents.addEventListener(tipo, () => refrescarEquipoReparto());
+  });
+  // Eventos de pago: cuando un webhook o el domiciliario confirman el pago,
+  // refrescar Pedidos y Cobros y caja para que la UI refleje el cobro inmediato.
+  ['payment.succeeded', 'payment.failed', 'payment.refunded'].forEach((tipo) => {
+    _liveEvents.addEventListener(tipo, () => {
+      if (document.getElementById('section-orders').classList.contains('active')) render.orders();
+      if (document.getElementById('section-cobros').classList.contains('active')) render.cobros();
+      // Actualizar KPIs del dashboard si está visible
+      if (document.getElementById('section-dashboard').classList.contains('active')) render.dashboard();
+    });
   });
   _liveEvents.onerror = () => {
     // readyState 2 = cerrado: se deja que el propio EventSource reintente.
@@ -4402,12 +4416,14 @@ window.syncIgNow = async function () {
 // ============ TOUR DE BIENVENIDA (primera sesión del admin) ============
 const TOUR_STEPS = [
   { sel: '#kpi-today-count', title: '¡Bienvenido a tu panel!', text: 'Aquí ves las ventas de hoy, de la semana y el stock retenido por pedidos que aún no pagaron. Es tu foto del negocio en 5 segundos.' },
-  { sel: '#sidebar .nav-item[data-section="orders"]', title: 'Pedidos', text: 'Toda la vida del negocio en un solo lado: cada pedido con su botón Cobrar (confirmás que el plata llegó) y cambio de estado.' },
-  { sel: '#sidebar .nav-item[data-section="cobros"]', title: 'Cobros y caja', text: 'Tu plata en un solo lugar: cuánto entró hoy y este mes, los pagos sin confirmar y el estado contable.' },
-  { sel: '#sidebar .nav-item[data-section="flavors"]', title: 'Catálogo: tus productos', text: 'Creá productos — mochis, malteadas, lo que quieras vender — subí sus fotos y elegí cuál se ve en la portada de la página (chip Portada).' },
-  { sel: '#sidebar .nav-item[data-section="entregas"]', title: 'Entregas', text: 'Tu equipo de reparto en vivo con tracking, el domicilio con precio por distancia (estilo DiDi) y los horarios y ventanas de la semana.' },
-  { sel: '#sidebar .nav-item[data-section="produccion"]', title: 'Producción y ganancias', text: 'Anotá tus insumos y su costo: el panel calcula cuánto te cuesta cada unidad, qué precio cobrar para cumplir tu margen, y lo contrasta con tus ventas reales.' },
-  { sel: '#sidebar .nav-item[data-section="creds"]', title: 'Conectá Instagram y tus llaves', text: 'Guardá el token de Instagram y la galería de la página se llena sola con lo que publiques. También van aquí las llaves de tus pasarelas de pago — cifradas: ni se vuelven a mostrar.' },
+  { sel: '#sidebar .nav-item[data-section="dashboard"]', title: 'Panel', text: 'Tu dashboard: KPIs, gráficos y alertas de stock. Todo lo que necesitas ver al abrir.' },
+  { sel: '#sidebar .nav-item[data-section="analisis"]', title: 'Análisis', text: 'Demanda, días fuertes, top productos y plan de producción vs ventas reales. Datos, no corazonadas.' },
+  { sel: '#sidebar .nav-item[data-section="orders"]', title: 'Pedidos', text: 'El ciclo completo: cada pedido con su botón Cobrar (confirmás que llegó la plata), cambio de estado y la caja completa en Cobros y caja.' },
+  { sel: '#sidebar .nav-item[data-section="cobros"]', title: 'Cobros y caja', text: 'Tu plata en un solo lugar: cuánto entró hoy/mes, pagos sin confirmar y estado contable. Los pagos electrónicos y del domiciliario se autoconfirman.' },
+  { sel: '#sidebar .nav-item[data-section="entregas"]', title: 'Entregas', text: 'Equipo de reparto en vivo (SSE), domicilio inmediato con precio por distancia (estilo DiDi) y horarios/ventanas de la semana.' },
+  { sel: '#sidebar .nav-item[data-section="produccion"]', title: 'Producción', text: 'Insumos, costos por lote, precio sugerido para tu margen y contraste con ventas reales. Producís lo que vende, no al revés.' },
+  { sel: '#sidebar .nav-item[data-section="flavors"]', title: 'Productos', text: 'Catálogo del marketplace: subí fotos, creá productos, elegí cuál va en la portada. Combos y Promos en sus pestañas.' },
+  { sel: '#sidebar .nav-item[data-section="creds"]', title: 'Credenciales', text: 'Token de Instagram (la galería se llena sola), llaves de pasarelas de pago cifradas, webhooks. No se vuelven a mostrar.' },
 ];
 
 let _tourStep = 0;
