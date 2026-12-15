@@ -93,7 +93,7 @@ async function entrarAlPanel(page: Page) {
 }
 
 async function entrarAlPortal(page: Page, courier: { email: string; password: string }) {
-  await page.goto('/domicILIARIO.html');
+  await page.goto('/domiciliario.html');
   await page.fill('#email', courier.email);
   await page.fill('#password', courier.password);
   await page.click('#login-form button[type="submit"]');
@@ -228,7 +228,7 @@ test('el domicillero entra a su portal y reporta su ubicacion', async ({ browser
     viewport: { width: 390, height: 844 },
   });
   const page = await ctx.newPage();
-  await page.goto('/domicILIARIO.html');
+  await page.goto('/domiciliario.html');
   // Chromium exige el permiso con el origen exacto (http://localhost:4210).
   await ctx.grantPermissions(['geolocation'], { origin: new URL(page.url()).origin });
   await page.fill('#email', courier.email);

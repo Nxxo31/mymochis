@@ -3376,7 +3376,7 @@ Tres superficies, una sola capa de mapa (`public/js/maps-picker.js`):
 | Superficie | Pagina | Que ve |
 |---|---|---|
 | Cliente | `/seguimiento.html` | Estado, linea de tiempo, mapa con SU direccion y el domicillero, ETA, boton de ruta |
-| Domiciliario | `/domicILIARIO.html` | Mapa con el destino del pedido y su propia posicion |
+| Domiciliario | `/domiciliario.html` | Mapa con el destino del pedido y su propia posicion |
 | Admin | `/manage.html` → Entregas > Tracking | Mapa con todos los repartos activos y los domicatarios reportando |
 
 ### API nueva (`src/routes/tracking.js`, montada en `/api/track`)

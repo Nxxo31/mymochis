@@ -5,7 +5,7 @@
 //   1. El mapa del CLIENTE (seguimiento.html): el cliente entra con el id de
 //      su pedido + los ultimos 4 del telefono, ve el estado, la linea de
 //      tiempo y el mapa con el destino y el domiciliario.
-//   2. El mapa del DOMICILIARIO (domicILIARIO.html): ve donde queda el
+//   2. El mapa del DOMICILIARIO (domiciliario.html): ve donde queda el
 //      pedido y donde esta el.
 //   3. El mapa del ADMIN (Entregas > Tracking): ve los repartos activos y
 //      los domicitarios reportando.
@@ -20,8 +20,8 @@
 //
 // POR QUE ESTE SPEC TIENE SU PROPIO SERVER (y no el de playwright.config):
 //   El server del config es UNO para todos los specs y todos los proyectos:
-//   comparten la misma DB. Este spec crea domicILIARIOS y PEDIDOS, y eso pisa
-//   la carga de los domicILIARIOS de reparto.spec.ts: los pedidos de aquel
+//   comparten la misma DB. Este spec crea domiciliarios y PEDIDOS, y eso pisa
+//   la carga de los domiciliarios de reparto.spec.ts: los pedidos de aquel
 //   dejan de asignarse a SU domiciliario y sus aserciones de carga
 //   ("0 activo(s)") fallan. Con un server propio (puerto y DB propios por
 //   proyecto) este spec no toca nada del resto.
@@ -335,7 +335,7 @@ test('el domicillero ve el mapa con el destino y su ubicacion', async ({ browser
   page.on('pageerror', (e) => errores.push(String(e)));
 
   await conMapsStub(page);
-  await page.goto(`${base}/domicILIARIO.html`);
+  await page.goto(`${base}/domiciliario.html`);
   await page.fill('#email', COURIER.email);
   await page.fill('#password', COURIER.password);
   await page.click('#login-form button[type="submit"]');

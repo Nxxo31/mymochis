@@ -259,7 +259,7 @@ test('Permissions-Policy — _headers y el server permiten la geolocalizacion', 
   );
 
   // Y el server dice lo mismo.
-  const res = await fetch(`${BASE}/domicILIARIO.html`);
+  const res = await fetch(`${BASE}/domiciliario.html`);
   const pp = res.headers.get('permissions-policy') || '';
   assert.match(pp, /geolocation=\(self\)/, 'el server debe permitir la geolocalizacion');
 });
