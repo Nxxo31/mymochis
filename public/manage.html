@@ -1302,10 +1302,6 @@ body.app-on .bg-mochis { display: none; }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             Promos
           </div>
-          <div class="nav-item" data-section="social">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            Redes sociales
-          </div>
         </div>
       </div>
 
@@ -1616,25 +1612,6 @@ body.app-on .bg-mochis { display: none; }
         <div class="actions"><button class="btn btn-primary" onclick="openPromoModal()">+ Nueva promo</button></div>
       </div>
       <div class="grid grid-3" id="promos-grid"></div>
-    </section>
-
-    <!-- ============== SOCIAL ============== -->
-    <section id="section-social" class="section">
-      <div class="page-head">
-        <div>
-          <h1>Redes sociales</h1>
-          <div class="sub">Cola de posts para Instagram, Facebook, TikTok</div>
-        </div>
-        <div class="actions"><button class="btn btn-primary" onclick="openSocialModal()">+ Nuevo post</button></div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Fecha</th><th>Plataforma</th><th>Contenido</th><th>Estado</th><th></th></tr>
-          </thead>
-          <tbody id="social-body"></tbody>
-        </table>
-      </div>
     </section>
 
     <!-- ============== ENTREGAS ============== -->
@@ -1986,7 +1963,7 @@ const FLAVOR_PALETTE = {
 
 let _token = localStorage.getItem(TOKEN_KEY);
 let _user = null;
-let _orders = [], _flavors = [], _combos = [], _promos = [], _social = [], _config = null, _metrics = null, _paymentMethods = [];
+let _orders = [], _flavors = [], _combos = [], _promos = [], _config = null, _metrics = null, _paymentMethods = [];
 let _recipients = [], _users = [];
 let _openWindows = [];
 let _editingItem = null;
@@ -2200,7 +2177,6 @@ async function loadAll() {
     _flavors = flavors;
     _combos = combos;
     _promos = promos;
-    _social = social;
     _config = config;
     _metrics = metrics;
     // Solo ventanas que el backend va a aceptar: 'open' + horario de recogida
@@ -2589,23 +2565,6 @@ const render = {
           <button class="btn btn-sm btn-danger" onclick="deletePromo('${p.id}')">Eliminar</button>
         </div>
       </div>
-    `).join('');
-  },
-
-  social() {
-    const tbody = document.getElementById('social-body');
-    if (!_social.length) { tbody.innerHTML = '<tr><td colspan="5"><div class="empty">Sin posts en cola</div></td></tr>'; return; }
-    tbody.innerHTML = _social.map(p => `
-      <tr>
-        <td><small>${(p.scheduled_for || p.created_at || '').slice(0, 16).replace('T', ' ')}</small></td>
-        <td><span class="tag">${p.platform}</span></td>
-        <td><div style="max-width:380px;white-space:pre-wrap;font-size:13px">${escapeHtml(p.content)}</div></td>
-        <td><span class="tag ${p.status === 'posted' ? 'paid' : p.status === 'failed' ? 'cancelled' : 'pending'}">${p.status}</span></td>
-        <td>
-          <button class="btn btn-sm btn-ghost" data-action="openSocialModal" data-payload='${esc(JSON.stringify(p))}'>Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="deleteSocial('${p.id}')">🗑</button>
-        </td>
-      </tr>
     `).join('');
   },
 
@@ -3126,65 +3085,6 @@ async function deletePromo(id) {
     await api(`/promos/${id}`, { method: 'DELETE' });
     toast('Promo eliminada', 'success');
     await loadAll(); render.promos();
-  } catch (e) { toast('Error: ' + e.message, 'error'); }
-}
-
-// ============ SOCIAL CRUD ============
-function openSocialModal(post) {
-  _editingItem = post || null;
-  document.getElementById('modal-content').innerHTML = `
-    <h2>${post ? 'Editar' : 'Nuevo'} post</h2>
-    <form id="entity-form">
-      <div class="modal-row">
-        <div class="form-group"><label>Plataforma</label><select id="s-platform">
-          <option value="instagram" ${post?.platform === 'instagram' ? 'selected' : ''}>Instagram</option>
-          <option value="facebook" ${post?.platform === 'facebook' ? 'selected' : ''}>Facebook</option>
-          <option value="tiktok" ${post?.platform === 'tiktok' ? 'selected' : ''}>TikTok</option>
-          <option value="whatsapp" ${post?.platform === 'whatsapp' ? 'selected' : ''}>WhatsApp status</option>
-        </select></div>
-        <div class="form-group"><label>Estado</label><select id="s-status">
-          <option value="draft" ${post?.status === 'draft' ? 'selected' : ''}>Borrador</option>
-          <option value="scheduled" ${post?.status === 'scheduled' ? 'selected' : ''}>Programado</option>
-          <option value="posted" ${post?.status === 'posted' ? 'selected' : ''}>Publicado</option>
-          <option value="failed" ${post?.status === 'failed' ? 'selected' : ''}>Fallido</option>
-        </select></div>
-      </div>
-      <div class="form-group"><label>Contenido</label><textarea id="s-content" rows="5" required placeholder="Caption del post...">${escapeHtml(post?.content || '')}</textarea></div>
-      <div class="form-group"><label>Imagen URL (opcional)</label><input type="text" id="s-image_url" value="${escapeHtml(post?.image_url || '')}"></div>
-      <div class="form-group"><label>Programado para</label><input type="datetime-local" id="s-scheduled_for" value="${post?.scheduled_for ? post.scheduled_for.slice(0, 16) : ''}"></div>
-      <div class="form-group"><label>Notas internas</label><input type="text" id="s-notes" value="${escapeHtml(post?.notes || '')}"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
-        <button type="submit" class="btn btn-primary">Guardar</button>
-      </div>
-    </form>`;
-  document.getElementById('modal-back').classList.add('visible');
-  document.getElementById('entity-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const body = {
-      platform: document.getElementById('s-platform').value,
-      status: document.getElementById('s-status').value,
-      content: document.getElementById('s-content').value.trim(),
-      image_url: document.getElementById('s-image_url').value.trim() || null,
-      scheduled_for: document.getElementById('s-scheduled_for').value || null,
-      notes: document.getElementById('s-notes').value.trim() || null
-    };
-    try {
-      if (post) await api(`/social/${post.id}`, { method: 'PUT', body: JSON.stringify(body) });
-      else await api('/social', { method: 'POST', body: JSON.stringify(body) });
-      toast('Post guardado', 'success');
-      closeModal();
-      await loadAll(); render.social();
-    } catch (err) { toast('Error: ' + err.message, 'error'); }
-  };
-}
-
-async function deleteSocial(id) {
-  if (!confirm('¿Eliminar este post?')) return;
-  try {
-    await api(`/social/${id}`, { method: 'DELETE' });
-    toast('Post eliminado', 'success');
-    await loadAll(); render.social();
   } catch (e) { toast('Error: ' + e.message, 'error'); }
 }
 
