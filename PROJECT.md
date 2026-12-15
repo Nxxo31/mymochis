@@ -3481,6 +3481,32 @@ proyecto, 4221/4222/4223) y no toca el estado compartido.
   `c2f5461` (e2e reparto/mapa), `daa37db` (seed-delivery).
 - Pendiente: deploy OCI (recursos del operador: OCI, dominio, R2, SSH).
 
+### 35.11 Preparación de deploy completada (2026-12-13)
+
+Preflight `scripts/preflight-oci.sh`: **8 OK, 5 gaps** (inició 6 OK / 7 gaps).
+Resuelto por el agente, sin recursos del operador:
+
+- **Push origin**: `4fd8777..456e61e` — origin/main sincronizado; la VM clona
+  el código actual del runbook §18.2 paso 4.
+- **Llave SSH OCI**: `~/.ssh/id_ed25519_oci` (ed25519, sin passphrase,
+  comentario `oci-deploy`) — pegar la `.pub` al crear la VM (§18.2 paso 3).
+- **`.env.production`**: generado desde el example con `NEXOMOCHIS_JWT_SECRET`
+  (256-bit) y `ADMIN_PASSWORD` reales; `LETSENCRYPT_EMAIL` pre-llenado con el
+  contacto del proyecto; `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` añadidos
+  vacíos (el example no los traía y el preflight los exige).
+- **Par age**: identidad canónica X25519 en `~/.age/mymochis-identity.txt`
+  (fuera de repo, ACL restringida); recipient escrito en `AGE_RECIPIENT`.
+  Roundtrip cifrar/descifrar verificado. NOTA: el `age` local es v1.4.0 con
+  plugins PQ — la identidad se generó en formato clásico a propósito para que
+  el `age` estándar de la VM (backups/restores) la parsee sin problema.
+- **OCI CLI**: no instalado aún (sin cuenta OCI no tiene contra qué
+  autenticar); se instala/configura con las credenciales del operador.
+
+Gaps restantes (los 3 recursos del operador + dependientes): cuenta OCI
+Always Free, dominio propio (DNS), bucket R2 + API token; tras esos datos
+quedan `DOMAIN` / `PUBLIC_ORIGIN` / `NEXOMOCHIS_CORS` y las dos keys R2 en
+`.env.production`. Con esos datos + VM creada, ejecutar §18.2 pasos 1-7.
+
 ### 35.12 Reorganización UX/UI del panel admin (2026-12-14)
 
 Petición del operador: «ordena todos los servicios y apartados del panel
@@ -3535,3 +3561,55 @@ eliminada. IDs de datos intactos (`#entregas-tabs-reparto`,
 bloques `<script>`, balance de divs en las 4 secciones editadas, los 7
 selectores del tour existen) + suite unitaria 180/180 + e2e 96/96 (corrida
 2026-12-14 posterior al cambio).
+
+### 35.13 Auto-confirmación de pagos en tiempo real + nueva IA nav (2026-12-15)
+
+Petición: «El pago debe ser confirmado automáticamente desde el backend del
+domiciliario y del pago electrónico tanto en pedidos como en cobros y caja;
+panel y análisis deben estar en el mismo apartado; quiero agrupar apartados
+semejantes; arregla el diseño del apartado productos».
+
+**Hallazgos previos al cambio**
+
+1. **Auto-confirmación existía en backend pero no en UI**. El webhook de
+   pago electrónico (`POST /api/webhooks/:provider`) y el endpoint del
+   domiciliario (`POST /api/courier/dispatch/:id/collect-cash`) ya
+   transicionaban el pago a `SUCCEEDED` y actualizaban `orders.payment_status`
+   a `paid` — pero la interfaz no se enteraba hasta recarga manual: ni la
+   tabla de Pedidos ni el panel Cobros y caja ni los KPIs del Dashboard
+   reaccionaban al evento.
+2. **Nav sin criterio de agrupación**. La IA de §35.12 separaba Panel
+   (standalone) de Análisis (en Operación diaria); separaba Producción de
+   Catálogo; Redes sociales estaba en Catálogo aunque es contenido/marketing.
+3. **Sección Productos con layout invertido**. La gestión de imágenes
+   (uso ocasional) ocupaba el espacio principal; el grid de productos
+   (gestión diaria) quedaba al final; el resumen y la ayuda en columna
+   lateral eran fáciles de perder.
+
+**Cambios aplicados**
+
+1. **SSE de pagos en tiempo real** (`connectLiveEvents()`):
+   - Suscripción a `payment.succeeded`, `payment.failed`, `payment.refunded`
+   - Al recibir evento: refresca `render.orders()` (si Pedidos visible),
+     `render.cobros()` (si Cobros y caja visible) y `render.dashboard()` (KPIs).
+   - Cubre **ambos orígenes**: webhook de pasarela electrónica + `collect-cash`
+     del domiciliario (COD). El evento sale de `transitionState()` vía
+     `enqueueOutbox('payment.succeeded', ...)` en `lib/payments/index.js`.
+
+2. **Nueva arquitectura de nav (4 grupos, 15 items 1:1 con secciones DOM)**:
+   - **Dashboard & Análisis** (Panel + Análisis) — ver/analizar juntos
+   - **Operación diaria** (Pedidos → Cobros y caja → Entregas) — ciclo del negocio
+   - **Producción & Catálogo** (Producción, Productos, Combos, Promos, Redes sociales) — producir y publicar
+   - **Ajustes** (Métodos de pago, Números de pedido, Credenciales, Usuarios, Configuración) — configuración transversal
+   - Todas las 15 secciones alcanzables; 0 huérfanas; 0 duplicadas.
+
+3. **Rediseño sección Productos (flujo lógico diario → ocasional)**:
+   - **1. Catálogo principal** (grid + toolbar inline): lo que se gestiona a diario
+   - **2. Resumen rápido** (mini-stats inline): métricas sin columna lateral
+   - **3. Gestión de imágenes** (colapsable, uso ocasional): drop-zone, chips de categoría, galería, portada
+   - **4. Ayuda** (colapsable, al final): tips condensados
+
+4. **TOUR_STEPS realineado** (9 pasos): sigue el nuevo orden del nav y explica
+   la auto-confirmación en Cobros y caja.
+
+**Verificación**: estática (15↔15 nav↔secciones, 9/9 selectores tour, `node --check` 2 scripts, balance divs) + suite unitaria **180/180** + e2e **96/96** (7.8 min, incluye test #91 «panel admin se actualiza solo cuando el reparto cambia (SSE)» y todos los tests de reparto/cobro/pedidos).
